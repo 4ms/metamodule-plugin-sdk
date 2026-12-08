@@ -69,10 +69,9 @@ There are some special strings to be aware of:
 `title`: This string will be shown at the top.
 
 `action`: this is a function or lambda that does something with the path the
-user chose. If the user clicked cancel or a disk error happened, this may be
-set to nullptr. In that case your lambda or function should take no action.
-Otherwise, you can assume the path is valid. You must call `free(path)` when
-done.
+user chose. If the user clicked cancel or a disk error happened, your callback
+will not be called. Otherwise, you can assume the path is valid. You must call
+`free(path)` when done.
 
 
 #### Open Directory Browser

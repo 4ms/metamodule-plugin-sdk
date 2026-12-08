@@ -14,7 +14,6 @@ For example projects using this SDK, see [metamodule-plugin-examples](https://gi
     14.2, 14.3, and 15.2 also work if you first generate the matching
     plugin-libc archive with `scripts/build-plugin-libc-autotools.sh`
   - python 3.6 or later
-  - Optional (recommended): jq (for validating plugin-mm.json file)
 
 ## API Reference:
  - VCV Rack-ported modules
@@ -22,10 +21,11 @@ For example projects using this SDK, see [metamodule-plugin-examples](https://gi
  - CoreModules ("native" MetaModule modules)
      - [CoreProcessor class](docs/coreprocessor.md)
      - [Elements](docs/elements.md)
+         - [SVG info file specifications](scripts/info-svg-specs.md) (generating an info file from an SVG with `scripts/createinfo.py`)
      - [Registering a module](docs/module-registry.md)
      - [Context menus](docs/context-menus.md)
  - [Text Screens/Displays](docs/text-displays.md)
- - [Graphical Screens/Displays](docs/graphic-displays.md)
+ - [Graphic Screens/Displays](docs/graphic-displays.md)
  - [System API](docs/system-api.md)
      - Audio Settings
      - Notifications
@@ -44,6 +44,8 @@ For example projects using this SDK, see [metamodule-plugin-examples](https://gi
 
  ## General topics:
  - [How Plugins Work](docs/how-plugins-work.md)
+ - [Graphics: PNG assets and converting SVGs](docs/graphics.md)
+ - [Limitations](docs/limitations.md)
  - [Licensing and Permissions](docs/licensing_permissions.md)
  - [Releasing a plugin](docs/release.md)
  - [Plugin file format](docs/plugin-file-format.md)

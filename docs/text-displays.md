@@ -1,32 +1,26 @@
 # Displays (Screens)
 
 Virtual modules can have screens (or "displays") that show information about the module's state.
-The MetaModule recognizes two types of displays: Text and Graphics.
+The MetaModule recognizes two types of displays: Text and Graphic.
 
-Text Displays have text only. Graphics Displays can have text and/or graphics
+Text Displays have text only. Graphic Displays can have text and/or graphics
 (generally speaking: filled or outlined polygons).
 
 If you are porting a VCV Rack module to MetaModule, then Graphic Displays often work automatically.
 
-For more information about Graphics Displays, see: [Graphical Screens/Displays](graphic-displays.md)
+For more information about Graphic Displays, see: [Graphic Displays](graphic-displays.md)
 
 
-## When to use Text Displays vs. Graphics Displays?
+## When to use Text Displays vs. Graphic Displays?
 
 In general, Graphic Displays are more versatile and usually work automatically
-with existing VCV Rack modules. So, if possible, choose Graphics Displays.
+with existing VCV Rack modules. So, if possible, choose Graphic Displays.
 
 The main advantage of using a Text Display is that they are drawn more
-efficiently. However, for most purposes, Graphical Displays have a good-enough
+efficiently. However, for most purposes, Graphic Displays have a good-enough
 framerate and no one would notice a difference.
 
-The other reason to use Text Displays is that Graphics Displays are not
-supported in the v1.x firmware branch, so if you are targeting that branch
-then you're limited to using Text Displays only. Native plugins can use
-Graphics Displays with a `DynamicGraphicDisplay` element and the
-`*_graphic_display()` functions (see [CoreProcessor](coreprocessor.md)).
-
-For more information about Graphics Displays, see: [Graphical Screens/Displays](graphic-displays.md)
+For more information about Graphic Displays, see: [Graphic Displays](graphic-displays.md)
 
 The remainder of this document refers to Text Displays only.
 
@@ -148,9 +142,11 @@ struct MyModuleInfo : ModuleInfoBase {
 ## Drawing the Text
 
 To have the text drawn, you need to provide an override for `get_display_text()` in your module class.
-The GUI engine calls this function when it wants to draw a text display on your module.
+This function is called when your module's text displays are on-screen.
 It will NOT be called concurrently with the audio loop, so you don't have to worry about concurrency.
-It's OK to allocate small buffers in this function, so you don't have to be strict about avoiding allocations.
+It's OK to allocate small buffers in this function, so you don't have to be strict about avoiding allocations,
+but allocating will block other displays from being updated and can make the GUI sluggish, so try to
+avoid allocations if possible (reserve/pre-allocate in the constructor, for example).
 
 Parameters: 
 - `int display_id` is the unique ID of the display being requested.

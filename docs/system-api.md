@@ -249,7 +249,7 @@ uint32_t total_memory();
 
 Returns the total memory available to all modules.
 This value is subject to change from firmware to firmware version.
-On the latest firmware at time of writing (v2.0.12), this returns 304087040
+On the latest firmware at time of writing (v2.4.1), this returns 304087040
 (290MB). Typically the only usage for this would be to compare this to the
 result from `free_memory()` to get a sense if memory is nearly full or not.
 

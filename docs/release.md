@@ -114,20 +114,20 @@ for a development (e.g., beta or pre-release) firmware.
 - optional text after the `sdk-version`, but before the `.mmplugin` is OK.
 
 Example: If it's compiled with SDK v2.0, then these are all OK:
-  - `Myplugin-v0.9.mmplugin` 
+  - `Myplugin-v1.9.mmplugin` 
   - `Myplugin-v3.1-hotfix99.mmplugin` 
   - `Myplugin-v0.9-fw-2.0.mmplugin` 
   - `Myplugin-v1.2.3-fw-2.0.1.mmplugin`
   - `Myplugin-v1.2.3-fw-2.0-test.mmplugin`
 
-Example: If it's compiled with SDK v2.1, then these are all OK:
-  - `Myplugin-v0.9.mmplugin` 
+Example: If it's compiled with SDK v2.4, then these are all OK:
+  - `Myplugin-v1.9.mmplugin` 
   - `Myplugin-v1.2.3-testing.mmplugin`
-  - `Myplugin-v0.9-fw-2.1.mmplugin` 
-  - `Myplugin-v3.2.1-fw-2.1.mmplugin`
+  - `Myplugin-v0.9-fw-2.4.mmplugin` 
+  - `Myplugin-v3.2.1-fw-2.4.mmplugin`
 
 Example: If it's compiled with SDK v2.0-dev-13, then these are all OK:
-  - `Myplugin-v0.9.mmplugin` 
+  - `Myplugin-v1.9.mmplugin` 
   - `Myplugin-v0.9-newideas.mmplugin` 
   - `Myplugin-v0.9-dev-13.mmplugin` 
   - `Myplugin-v14.2-dev-13.1.mmplugin`
@@ -136,7 +136,7 @@ Example: If it's compiled with SDK v2.0-dev-13, then these are all OK:
 Example: This is never OK for a release (only OK for testing locally):
   - `Myplugin.mmplugin`
 
-Notice `Myplugin-v0.9.mmplugin` could be valid for any version firmware.
+Notice `Myplugin-v1.9.mmplugin` could be valid for any version firmware.
 This ambiguity will not happen in actual circumstances because when re-compiling
 with a newer SDK you should bump up the plugin version (or use the -fw-X.Y tag).
 The website and MM firmware will scan the contents of the plugin file
