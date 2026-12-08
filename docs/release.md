@@ -33,7 +33,7 @@ All plugins listed on our site must meet these requirements:
   the code, or the original author of the work has given you permission to port
   their work to the MetaModule.
 
-Whether your code is open source or closed source does not effect how the
+Whether your code is open source or closed source does not affect how the
 plugin is listed on the MetaModule plugin page. But it does matter whether the
 plugin is free to download, or if you require payment.
 
@@ -125,7 +125,6 @@ Example: If it's compiled with SDK v2.1, then these are all OK:
   - `Myplugin-v1.2.3-testing.mmplugin`
   - `Myplugin-v0.9-fw-2.1.mmplugin` 
   - `Myplugin-v3.2.1-fw-2.1.mmplugin`
-  - `Myplugin-v1.2.3-testing.mmplugin`
 
 Example: If it's compiled with SDK v2.0-dev-13, then these are all OK:
   - `Myplugin-v0.9.mmplugin` 
@@ -227,7 +226,7 @@ on:
           - main
           # You can add more options here if you need to test on different SDK versions
       do_release:
-        description: 'Create Release (must also select Tag above!")'
+        description: 'Create Release (must also select Tag above!)'
         required: true
         default: false
         type: boolean
@@ -237,7 +236,7 @@ jobs:
     strategy:
         matrix:
           gcc: ['12.3.Rel1']
-    name: "Build firmware on linux"
+    name: "Build plugin on linux"
     runs-on: ubuntu-24.04
     steps:
       - name: Install Arm GNU Toolchain (arm-none-eabi-gcc)
@@ -317,7 +316,7 @@ In the above, the plugin will be named `Plugin-v1.0.mmplugin`. Make sure your ta
 follows the rules for naming plugins.
 
 Next, go to the Actions tab on the GitHub site for your repo and click
-on the "Build and release plugin" action. On the right, you can then select
+on the "Build and release MetaModule plugin" action. On the right, you can then select
 "Run workflow":
 
 ![Run workflow](run-workflow.png)
@@ -383,7 +382,7 @@ If you need different options for the SDK version, you can modify this script
 to pick a different branch or tag. 
 
 Another improvement is to have the workflow automatically run when you push a
-tag. You can also can run the workflow from the command line using the `gh`
+tag. You can also run the workflow from the command line using the `gh`
 program (that's [how we build our
 releases](https://github.com/4ms/metamodule-plugin-examples/blob/main/release.sh)).
 

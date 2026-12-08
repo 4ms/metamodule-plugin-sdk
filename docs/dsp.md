@@ -13,7 +13,7 @@ resampler, you provide a callback function that returns a sample on demand.
 Each time you need a resampled audio frame, the resampler will call your
 callback as many times as needed until it can produce the frame for you.
 
-The benefit of StreamResamplers are that 
+The benefits of StreamResampler are:
 - The latency is minimal (as low as possible for the resampling algorithm)
 - It's equally efficient at any block size
 - Simple to use: no intermediate buffers or sample counters required
@@ -21,7 +21,7 @@ The benefit of StreamResamplers are that
 - Easy to make safe for concurrent accesses to the audio input stream
 
 It never allocates memory, so it's safe for use in audio threads (even when
-changing number of channels or flushing). Uses a hermetian algorithm optimzed
+changing number of channels or flushing). Uses a Hermite algorithm optimized
 for MetaModule.
 
 ```c++
@@ -65,7 +65,7 @@ public:
     void update() override {
         if (!wav_buff.empty()) {
             // Pop the buffer as needed to output one resampled LR pair.
-            auto [left, right] = resampler.process_stereo([this] { return in_buff.get(); });
+            auto [left, right] = resampler.process_stereo([this] { return wav_buff.get(); });
 
             // Set the output jacks
             setOutput<LEFT_OUT>(left);
@@ -95,7 +95,7 @@ Sets the number of channels. Typically this is 2 for stereo or 1 for mono, but
 up to 8 channels are supported.
 
 You can safely change the number of channels during runtime. Just make sure
-that your callback function returns a stream of samples that's interpolated
+that your callback function returns a stream of samples that's interleaved
 correctly for the number of channels.
 
 The internal buffer is not flushed automatically when changing the number 
@@ -108,7 +108,7 @@ void set_sample_rate_in_out(uint32_t input_rate, uint32_t output_rate);
 ```
 
 Changes the resampling ratio. Only the ratio between the two parameters is
-stored. If the ratio is changes, then a flush is automatically done
+stored. If the ratio changes, then a flush is automatically done
 the next time you call a `process` function.
 
 #### resample_ratio()
@@ -210,13 +210,13 @@ public:
 	void set_samplerate_in_out(uint32_t input_rate, uint32_t output_rate);
 	void set_input_stride(uint32_t stride);
 	void set_output_stride(uint32_t stride);
-	float ratio(unsigned chan) const;
+	float ratio() const;
 	void flush();
 //...
 ```
 
 The BlockResampler resamples a block of samples to another sample rate. It uses
-a hermetian algorithm which performs efficiently on the MetaModule hardware.
+a Hermite algorithm which performs efficiently on the MetaModule hardware.
 
 ```c++
 BlockResampler(uint32_t num_channels = 2);
@@ -246,7 +246,7 @@ float ratio() const;
 ```
 
 `set_samplerate_in_out` sets the input and output sample rates. The values are not important, only the
-ratio between them are. The ratio is just calculated nad stored when this
+ratio between them is. The ratio is just calculated and stored when this
 function is called, no actual processing is done. If you change the ratio, then
 the internal resampling buffer will be flushed the next time you call
 `process`. This will cause an audio discontinuity (glitch). 
@@ -262,7 +262,7 @@ void flush();
 This clears the internal resampling buffer. You do not need to call this
 manually when changing the sample rate, it's done automatically. You might want
 to call this if the audio data changes substantially (e.g. the user loads a new
-waveform or changes modes). If the previous 4 resamples samples were non-zero,
+waveform or changes modes). If the previous 4 resampled samples were non-zero,
 then calling this will create a discontinuity in the output buffer (e.g. a
 short click or glitch). On the other hand if the previous 4 resampled samples
 were all 0, then there will be no glitch.
@@ -276,7 +276,7 @@ These functions set the stride of the input and output buffers. The stride is
 equal to the number of channels interleaved in the buffer. For stereo, it's
 always 2, and for mono it's always 1. You rarely will ever need to change the
 stride.
-The strides will automatically be set to the number of channel when you
+The strides will automatically be set to the number of channels when you
 construct the BlockResampler.
 
 
@@ -294,7 +294,7 @@ class ResamplingInterleavedBuffer {
 public:
 	ResamplingInterleavedBuffer() = default;
 
-	std::span<float> process_block(unsigned num_chans, std::span<const float> input) { ... }
+	std::span<float> process_block(std::span<const float> input) { ... }
 	void set_samplerate_in_out(uint32_t input_rate, uint32_t output_rate) { ... }
 	void flush() { ... }
 //...
@@ -323,7 +323,7 @@ std::span<float> process_block(std::span<const float> input) { ... }
 ```
 
 `process_block` resamples one block of audio and returns a span to the resampled audio.
-The span is points to data that is stored in the `ResamplingInterleavedBuffer`, so its
+The span points to data that is stored in the `ResamplingInterleavedBuffer`, so its
 lifetime is the same as the lifetime of the resampler object.
 
 

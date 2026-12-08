@@ -12,14 +12,14 @@ zoomed-out. We may add future options to zoom out to 120px when zoomed-out.
 
 If you are porting from VCV, then don't change anything -- the VCV coordinates
 will be automatically converted to the right scale by the VCV adaptor layer.
-When making a native module (not porting from VCV), typically the units is in
+When making a native module (not porting from VCV), typically the units are
 millimeters, with 128.5mm being the full height of the panel (so, `y_mm=64.25` would
 mean the vertical center of the panel). 
 
 All graphics for a plugin live in the `assets/` dir in the plugin base
 directory.
 
-When a plugin is built, the contents of the assets directory is copied into the
+When a plugin is built, the contents of the assets directory are copied into the
 plugin directory. Notice that the assets directory itself is not copied, just
 the contents. So if you put a file in `MyPlugin/assets/mypic.png`, then your
 plugin will reference as `MyPlugin/mypic.png`.
@@ -71,10 +71,10 @@ mkdir assets/panels
 mkdir assets/components
 
 # Convert res/panels/*.svg ==>> assets/panels/*.png: 
-../scripts/SvgToPng.py --input ../path/to/rack_plugins/MyPlugin/res/panels/ --output assets/panels
+../metamodule-plugin-sdk/scripts/SvgToPng.py --input ../path/to/rack_plugins/MyPlugin/res/panels/ --output assets/panels
 
 # Convert res/components/*.svg ==>> assets/components/*.png:
-../scripts/SvgToPng.py --input ../path/to/rack_plugins/MyPlugin/res/components/ --output assets/components
+../metamodule-plugin-sdk/scripts/SvgToPng.py --input ../path/to/rack_plugins/MyPlugin/res/components/ --output assets/components
 ```
 
 Note that you don't have to use a separate folder for panels and components--

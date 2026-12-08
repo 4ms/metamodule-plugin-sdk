@@ -93,7 +93,7 @@ target_include_directories(MyPlugin PRIVATE ${SOURCE_DIR}/src)
 
 # Call this to link and create the plugin file
 create_plugin(
-    SOURCE_LIB      MyPlugin                                        # The cmake target name (defined in add_target)
+    SOURCE_LIB      MyPlugin                                        # The cmake target name (defined in add_library)
     PLUGIN_NAME     MyPlugin                                        # This must match the brand "slug" used in VCV Rack
     PLUGIN_JSON     ${SOURCE_DIR}/plugin.json                       # Path to the plugin.json file used by VCV Rack
     SOURCE_ASSETS   ${CMAKE_CURRENT_LIST_DIR}/assets                # Path to the assets/ dir containing the PNGs
@@ -109,12 +109,12 @@ This contains MetaModule-specific information about the plugin and the modules i
 
 Read more about this file [here](docs/plugin-mm-json.md).
 
-An minimal example could be this:
+A minimal example could be this:
 
 `MyPlugin/plugin-mm.json`:
 ```json
 {
-	"MetaModuleBrandName": "Plugin Display Name",
+	"MetaModuleBrandName": "Plugin Display Name"
 }
 
 ```
@@ -162,9 +162,9 @@ Note: for Windows/msys, use `-G "MSYS Makefiles"` instead of `-G Ninja`
 
 ## Path to the SDK
 
-In the example CMakeLists.txt file above, the path the SDK was hard-set. While
+In the example CMakeLists.txt file above, the path to the SDK was hard-set. While
 this will work, it's not a good idea. If you ever want to run your plugin in
-the simulator, it will fail since the simulator needs to specify it's own
+the simulator, it will fail since the simulator needs to specify its own
 "simulator SDK" in place of the normal SDK.
 
 So, the best practice is to copy/paste some boilerplate into your CMakeLists file.
@@ -192,10 +192,10 @@ What this does is two-fold:
 an environment variable. If you specify neither, it will default to the SDK
 being in the parent dir, just like the first example code.
 
-2) Outputs a message telling you where the SDK its using is found, and what
+2) Outputs a message telling you where the SDK it's using is found, and what
 made it use that path. This is useful for debugging build issues.
 
-To specify the path, you can do it a different ways.
+To specify the path, you can do it in different ways.
 
 Using an exported environment variable:
 
@@ -238,5 +238,5 @@ See [limitations](docs/limitations.md) for more discussion.
 
 If you are porting a plugin which you are not the original author, read this
 before you get too far in the porting process: [Licensing and
-Permissions](licensing_permissions.md)
+Permissions](docs/licensing_permissions.md)
 

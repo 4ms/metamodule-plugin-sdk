@@ -23,7 +23,7 @@ to do anything to use Graphics Displays: they will "just work" (However, there
 are some "gotchas").
 
 Calls to `nvg*()` functions in a widget's draw() or drawLayer() function can be
-in the same way they're used in VCV Rack modules.
+used in the same way they're used in VCV Rack modules.
 
 For example, to draw a line:
 
@@ -69,7 +69,7 @@ When you make calls to `addChild` in the ModuleWidget's constructor, the
 MetaModule will notice any widget that's not derived from a `ParamWidget`,
 `SvgWidget`, `ModuleLightWidget`, `PortWidget`, and a few others
 (`LightSlider`, `VCVLightBezel`, `VCVTextDisplay`). These widgets are all
-marked as "dynamic". Their position and box size is stored.
+marked as "dynamic". Their position and box size are stored.
 
 When the module is displayed on screen and the patch is playing, then the GUI
 engine will allocate a pixel buffer for all the widgets marked as dynamic. The

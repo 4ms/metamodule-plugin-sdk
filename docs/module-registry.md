@@ -1,4 +1,4 @@
-# Registering a Module:
+# Registering a Module
 
 
 Once you have a custom class that derives from `CoreProcessor`, and
@@ -17,8 +17,10 @@ We'll discuss one common and easy to use overload here:
 
 namespace MetaModule {
 
-template <typename ModuleT, ModuleInfoT>
-bool register_module(); 
+template <typename ModuleT, typename ModuleInfoT>
+bool register_module();
+
+} 
 
 ```
 
@@ -87,6 +89,7 @@ register_module(
     [&]() { return std::make_unique<MyModuleClass>(someParameter); }, 
     info, faceplate);
 
-// Note that you need to also define `info`, see next section:
+// `info` is a ModuleInfoView and `faceplate` is the path to the faceplate PNG.
+// See Elements docs: "Generating an info class at runtime"
 ```
 

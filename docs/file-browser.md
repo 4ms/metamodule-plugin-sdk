@@ -1,16 +1,16 @@
-## File Browsers
+# File Browsers
 
 See [filesystem/async_filebrowser.hh](../core-interface/filesystem/async_filebrowser.hh)
 
 The Open File Browser allows the user to choose a file or directory. The MetaModule
-GUI firmware displays manages the file browser, allowing the user to view the 
+GUI firmware manages the file browser, allowing the user to view the 
 contents of the various attached drives, and ultimately selecting a file or a directory.
-The path to this file or directory will be provided your module's code.
+The path to this file or directory will be provided to your module's code.
 
 The Save File Browser is similar to the Open File Browser, but it lets the user select a directory
-and also enter/edit a file name. The file extention is typically hard-set.
+and also enter/edit a file name. The file extension is typically hard-set.
 
-Both File Browsers are "asynchronuous", meaning that your code is not blocked while
+Both File Browsers are "asynchronous", meaning that your code is not blocked while
 the user is navigating the browser. Once the user has chosen a file or directory,
 a function or lambda that you provided will be called with the path as its argument.
 This function or lambda is called the callback.
@@ -53,7 +53,7 @@ void async_open_file(std::string_view initial_path,
 ```
 
 `initial_path` is the directory that the File Browser should start in.
-If it's empty, the Brower will start in the last directory viewed (which may or may not 
+If it's empty, the Browser will start in the last directory viewed (which may or may not 
 be the last directory YOUR module viewed).
 
 `filter_extension_list` is a comma-separated list of allowed extensions. 
@@ -93,7 +93,7 @@ The parameters `initial_path`, `title`, and `action` have the same meaning as th
 
 This will tell the GUI to open a Save File Browser and let the user pick an
 existing directory into which a file should be saved. The user can also enter a
-file name. The file extension cannot be editted.
+file name. The file extension cannot be edited.
 
 The callback will be provided the path to this file (which does not yet exist).
 
@@ -105,7 +105,7 @@ void async_save_file(std::string_view initial_path,
 ```
 
 `initial_path` is the directory that the Save File dialog should start in.
-If it's empty, the Brower will start in the last directory any Save File Browser was in (which may or may not 
+If it's empty, the Browser will start in the last directory any Save File Browser was in (which may or may not 
 be the last directory YOUR module was using).
 
 Example Usage:
@@ -160,11 +160,11 @@ struct MyModule : CoreProcessor {
         }
 
     }
-
+};
 ```
 
 
-#### Rack API:
+### Rack API:
 
 ```c++
 void async_osdialog_file(osdialog_file_action action,
@@ -176,7 +176,7 @@ void async_osdialog_file(osdialog_file_action action,
 
 
 This is meant to easily replace the function used in VCV Rack. The function parameters are the same, see the 
-docs for `osdialog.h` in the Rack SDK for more information. This function will open a Open File Browser, 
+docs for `osdialog.h` in the Rack SDK for more information. This function will open an Open File Browser, 
 Open Directory Browser, or Save File Browser, depending on the parameters.
 
 Example Usage:
@@ -207,12 +207,11 @@ async_osdialog_file(OSDIALOG_OPEN, wavetableDir.empty() ? NULL : wavetableDir.c_
 ```
 
 The conditional `if (path)` is not necessary on the MetaModule since it will never call your callback with nullptr for path.
-But it does no harm if it's present, and leaving it there means less things to change when porting a module.
+But it does no harm if it's present, and leaving it there means fewer things to change when porting a module.
 
 Often, if you want the code to work on MetaModule and in VCV Rack, you can use an `#ifdef`:
 
 
-```c++
 ```c++
 #if defined(METAMODULE)
     async_osdialog_file(OSDIALOG_OPEN, wavetableDir.empty() ? NULL : wavetableDir.c_str(), NULL, filters, [this](char *path) {

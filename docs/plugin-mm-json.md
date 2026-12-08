@@ -1,4 +1,4 @@
-## plugin-mm.json 
+# plugin-mm.json
 
 This file contains MetaModule-specific information used when cataloging the plugin.
 
@@ -36,7 +36,7 @@ Here is an example:
       "name": "Dual LFO",
       "groups": {
         "LFO 1": ["Rate 1", "Wave 1", "Out 1"],
-        "LFO 2": ["Rate 2", "Wave 2", "Out 2"],
+        "LFO 2": ["Rate 2", "Wave 2", "Out 2"]
       },
       "order": ["LFO 1", "LFO 2", "Mix Out"]
     }
@@ -44,7 +44,7 @@ Here is an example:
 }
 ```
 
-All fields all are optional, but some are recommnded, and strictly required for
+All fields are optional, but some are recommended, and are strictly required for
 being visible on the plugins website.
 
 #### Recommended fields (required for website listing):
@@ -58,7 +58,7 @@ being visible on the plugins website.
 
 - `MetaModulePluginMaintainer`
 - `MetaModulePluginMaintainerEmail`
-- `MetaModulePluginMaintainerUrl`: These four fields are used for the plugin website at https://metamodule.info
+- `MetaModulePluginMaintainerUrl`: These three fields are used for the plugin website at https://metamodule.info
    At least one method of contact is required for website listing.
 
 - `MetaModuleDescription`: This is a short bit of text (1-2 lines) describing the plugin.  On
@@ -68,7 +68,7 @@ being visible on the plugins website.
 - `MetaModuleIncludedModules`: This is a list of the modules in the MetaModule
   plugin (as opposed to the modules in the VCV plugin). 
   Each entry should contain `slug` and `name`. Optionally, each entry can have
-  the `displayName`, `groups`, `order`, and `names` fields
+  the `displayName`, `groups`, `order`, and `names` fields.
   If this is a ported plugin, the list of modules might be different than what's
   included in the original plugin, so remove any modules that aren't present in
   the MetaModule version. Required for website listing.
@@ -79,14 +79,14 @@ being visible on the plugins website.
         together. See [Element Groups](element-groups.md)
       - `order`: Specify the order of jacks and params. See [Element Groups](element-groups.md)
       - `names`: Give jacks/params a custom name in the Module View element list.
-        See [Element Groups](element-groups.md#custom-names)
+        See [Element Groups](element-groups.md#names)
 
 #### Optional fields (not recommended unless necessary):
 - `MetaModuleBrandSlug`: **If your plugin also has a VCV Rack version, then 
   DO NOT USE THIS FIELD.** For native plugins, this is where you set your
   brand slug, and it's required. For plugins that have a VCV equivalent, just omit
   this field.
-  *Note: If you populate this field for a non-native plugins, then we will ask
+  *Note: If you populate this field for a non-native plugin, then we will ask
   for an explanation before releasing it because it can cause confusion and
   incompatibility with VCV Rack if used improperly.* 
   Usage: `"MetaModuleBrandSlug": "4msCompany"`
@@ -104,7 +104,7 @@ being visible on the plugins website.
   the same plugin when opening a patch file. In the json above, there are three
   aliases: "4ms-company", "4MS" and "4msVCV". If we open a patch file that asks
   for a module named "4msVCV:SuperVCO" then the MetaModule will first look for
-  a plugin called "4msVCV", and if it doesn' find that then it will scan the
+  a plugin called "4msVCV", and if it doesn't find that then it will scan the
   aliases of all plugins until it finds one that has "4msVCV" for an alias. If
   two plugins happen to have the same alias, then either one might get used
   depending on the order that the plugins were loaded. This can be a problem,

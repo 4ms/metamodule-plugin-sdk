@@ -1,4 +1,4 @@
-## Async Threads
+# Async Threads
 
 If a certain task can't be performed in the audio task because it does not meet
 real-time requirements (for example, allocating memory or reading files, or
@@ -15,7 +15,7 @@ You should design your AsyncThreads to be run repeatedly. Typically they will ch
 for some flag or state, perform an action if needed, or immediately exit if no action is needed.
 
 If you have a one-off action that 
-needs to be performed, you can use an AsyncThread to do this, but it might be more simple
+needs to be performed, you can use an AsyncThread to do this, but it might be simpler
 to perform that action in the constructor or destructor of your module.
 
 ## Background and Best Practices
@@ -26,7 +26,7 @@ when it can without disturbing the audio processing.
 
 Async Threads do **not** run in the background of the GUI thread. They are more or less
 concurrent to the GUI thread (the scheduling is complicated since there are two Async Thread
-runners -- one of which will interrupt the GUI thread and the other one will run simulataneously
+runners -- one of which will interrupt the GUI thread and the other one will run simultaneously
 with the GUI thread). The goal of Async Threads is not to be able to allow the user
 to use the GUI while the thread is running, but rather the goal is to allow the audio
 to play without interruption or overload.
@@ -114,7 +114,7 @@ For example:
 
 To be more robust in the above example, you should use the proper concurrency memory model when setting data_ready:
 ```c++
-data_ready.store(true, std::memory_order_release)
+data_ready.store(true, std::memory_order_release);
 ```
 
 Doing this prevents the compiler from setting `data_ready` to true before `read_file()` completes

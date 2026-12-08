@@ -11,7 +11,7 @@ know all the values of).
 The waveform is drawn with the newest sample at the far right and older samples
 progressing to the left.
 
-Memory usage is about one float per pixel in the x-dimension
+Memory usage is about one float per pixel in the x-dimension.
 
 This uses the ThorVG library and is best suited for plugins that are not using
 the Rack adaptor.

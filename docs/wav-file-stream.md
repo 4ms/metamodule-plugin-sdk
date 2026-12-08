@@ -48,7 +48,7 @@ class WavPlayer : CoreProcessor {
 	WavFileStream stream{MaxSamples}; 
     StreamResampler resampler;
     std::atomic<bool> ready_to_play = false;
-    static constexpr unint32_t Threshold = 2048; // min. frames to buffer before playing
+    static constexpr uint32_t Threshold = 2048; // min. frames to buffer before playing
 
     AsyncThread file_reader{this, [this] {
         // Stop reading when we reach end of file
@@ -69,7 +69,7 @@ public:
         stream.load("sample.wav");
 
         // Initialize resampler
-        resampler.set_sample_rate_in_out(stream.wav_sample_rate(), sample_rate);
+        resampler.set_sample_rate_in_out(stream.wav_sample_rate(), 48000); // set_samplerate() will update this
         resampler.set_num_channels(stream.num_channels());
 
         // Don't start playing until `Threshold` frames have been buffered
@@ -90,8 +90,8 @@ public:
         }
     }
 
-    void set_samplerate(uint32_t samplerate) override {
-        resampler.set_sample_rate_in_out(stream.wav_sample_rate(), samplerate);
+    void set_samplerate(float sr) override {
+        resampler.set_sample_rate_in_out(stream.wav_sample_rate(), static_cast<uint32_t>(sr));
     }
 
     //...
@@ -114,7 +114,7 @@ will handle splitting a mono stream into stereo. See [dsp/stream_resampler.hh](.
 WavFileStream(size_t max_samples);
 ```
 
-Creates a WavFileStream. The maxmimum size of the buffer is provided. 
+Creates a WavFileStream. The maximum size of the buffer is provided. 
 The buffer will not actually be allocated at this time: that happens
 later when the file is loaded.
 
@@ -130,7 +130,7 @@ bool is_loaded() const;
 
 `load()` loads a file, given the path. The path should contain the volume, for example:
 `sdc:/samples/loop84bpm.wav`. This function returns true if the file was successfully loaded
-or false if not. The buffer will be allocated or resized if necessary to accomodate the new
+or false if not. The buffer will be allocated or resized if necessary to accommodate the new
 file size. The file will be open until `unload()` is called. This cannot be
 called from the audio context.
 
@@ -312,4 +312,9 @@ Returns true if the file is loaded and has 2 channels.
 unsigned wav_sample_rate() const;
 ```
 Returns the sample rate of the wav file, or 0 if no file is loaded.
+
+```c++
+unsigned num_channels() const;
+```
+Returns the number of channels in the wav file.
 

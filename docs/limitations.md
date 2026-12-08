@@ -1,4 +1,4 @@
-## Limitations
+# Limitations
 
 If you are porting from a VCV Rack plugin, there are the following limitations:
 

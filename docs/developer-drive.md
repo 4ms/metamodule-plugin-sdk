@@ -6,7 +6,7 @@ your computer alongside the USB console and MIDI device.
 
 Developer Mode lets you copy a `.mmplugin` file to that drive and either eject the drive or
 issue a command over the console to immediately install it. The MetaModule will automatically 
-uninstalling any existing plugins with the same name before installing, letting
+uninstall any existing plugins with the same name before installing, letting
 you rapidly develop and update plugins without swapping SD cards or USB drives.
 
 Typically you use this with the console (see below).
@@ -68,12 +68,12 @@ Besides seeing system warnings and errors in the console, you also can use it to
 in your plugin code will appear in the console.
 
 Enable "Line Feed" or "Carriage Return" in your console program, or else you will see wonky
-new lines (not returning to the leftmost column after a `\n`.
+new lines (not returning to the leftmost column after a `\n`).
 
 
 ## Installing a plugin: the script
 
-`firmware/flashing/dev_drive.sh` does the whole sequence hands-off. 
+`firmware/flashing/dev_drive.sh` (in the [MetaModule firmware repo](https://github.com/4ms/metamodule)) does the whole sequence hands-off. 
 When you have an `.mmplugin` file ready to test, call it like this:
 
 ```
@@ -84,7 +84,7 @@ There's an optional third argument, which is the volume label. If missing it def
 
 It mounts the drive if it is not mounted, copies the plugin, unmounts it, sends
 `INSTALL` over the console, and waits for the drive to come back. If the drive doesn't 
-come back, it mounts it itself, It works the same on macOS and
+come back, it mounts it itself. It works the same on macOS and
 Linux. 
 
 On Linux, mounting by label needs either an `/etc/fstab` entry for
