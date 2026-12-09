@@ -1,6 +1,6 @@
 # Change Log for SDK API
 
-### v2.4.1 (unreleased)
+### v2.4.1
 - `register_module()` has new overloads that don't take a brand string, e.g.:
   `register_module<MyModule, MyModuleInfo>()`. The brand is automatically read
   from `plugin.json` or `plugin-mm.json` if present. These new overloads should
