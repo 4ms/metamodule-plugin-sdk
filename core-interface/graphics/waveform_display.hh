@@ -16,6 +16,7 @@ namespace MetaModule
 // The waveform is drawn with the oldest sample at the far left
 // and newer samples progressing to the right.
 // Memory usage is about one float per pixel in the x-dimension
+// of the display (320px on the MetaModule)
 //
 // Usage:
 //
@@ -56,7 +57,7 @@ public:
 	// samples have been received.
 	void draw_sample(float sample);
 
-	// Reset the waveform to 0's and start displaying from the left edge
+	// Reset the waveform to 0's and start displaying from the right edge
 	void sync();
 
 	// Sets the "zoom" along the x-axis, by setting the number of samples
