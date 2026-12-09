@@ -3,6 +3,11 @@
 ### v2.5.0 (unreleased)
 - `mkdir()` is added the api. Modules can use this to create directories on the
   SD card or USB drive.
+- `fsync()` is added to the api. Modules that keep a file open for a long time,
+  such as a recorder, can use it to write the file's data and size to the SD
+  card or USB drive without closing it. See
+  [Filesystem Calls](docs/filesystem-syscalls.md#keeping-an-open-file-safe).
+  - Added test plugin: `tests/fsync-test`.
 
 ### v2.4.1
 - `register_module()` has new overloads that don't take a brand string, e.g.:

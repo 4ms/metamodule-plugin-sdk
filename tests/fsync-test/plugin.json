@@ -1,0 +1,16 @@
+{
+	"slug": "FsyncTest",
+	"name": "Fsync Test",
+	"version": "2.0.0",
+	"license": "GPL-3.0-or-later",
+	"brand": "FsyncTest",
+	"author": "4ms Company",
+	"description": "Test plugin for writing an open file to disk with fsync()",
+	"modules": [
+		{
+			"slug": "Fsync",
+			"name": "Fsync Test",
+			"description": "Writes a file on the SD Card and USB drive, calling fsync() while it is open"
+		}
+	]
+}
