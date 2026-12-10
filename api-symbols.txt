@@ -1378,6 +1378,7 @@ _read_r
 _realloc_r
 _sbrk_r
 _times_r
+_unlink_r
 _write_r
 abort
 alphasort
