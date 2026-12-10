@@ -1,11 +1,9 @@
 // Test plugin for errno after failed file calls. See README.md.
 //
 // A plugin has its own libc, with its own errno. The firmware sets it through the reent struct that the plugin's libc
-// passes to the firmware's syscalls (_open_r, _read_r, _unlink_r, ...). The Run button makes file calls fail on
-// purpose, on the SD Card or USB drive (chosen by the switch), and checks the errno the plugin sees. Results are
+// passes to the firmware's syscalls (_open_r, _read_r, _unlink_r, _mkdir_r, ...). The Run button makes file calls fail
+// on purpose, on the SD Card or USB drive (chosen by the switch), and checks the errno the plugin sees. Results are
 // printed to the console.
-//
-// remove() needs the firmware to provide _unlink_r: on firmware that doesn't, this plugin won't load.
 
 #include <rack.hpp>
 
@@ -144,7 +142,7 @@ public:
 		bool required; // if it fails, the rest of the suite can't run
 	};
 
-	static constexpr size_t NumTests = 19;
+	static constexpr size_t NumTests = 24;
 	static const std::array<Test, NumTests> tests;
 
 	void begin(unsigned volume) {
@@ -341,6 +339,59 @@ public:
 	}
 
 	//
+	// mkdir(): the SDK's mkdir() (mkdir.c) calls the firmware's _mkdir_r
+	//
+
+	Outcome mkdir_existing_dir() {
+		errno = 0;
+		int res = ::mkdir((base + "/full").c_str(), 0777);
+		return expect_errno(res != 0, errno, EEXIST);
+	}
+
+	Outcome mkdir_in_missing_dir() {
+		errno = 0;
+		int res = ::mkdir((base + "/missing/sub").c_str(), 0777);
+		return expect_errno(res != 0, errno, ENOENT);
+	}
+
+	Outcome mkdir_on_ramdisk() {
+		errno = 0;
+		int res = ::mkdir("ram:/errnotest", 0777);
+		return expect_errno(res != 0, errno, EACCES);
+	}
+
+	Outcome mkdir_new_dir() {
+		auto path = base + "/newdir";
+		// Left over from an earlier run that failed after creating it
+		::remove(path.c_str());
+
+		errno = EDOM;
+		int res = ::mkdir(path.c_str(), 0777);
+		int err = errno;
+		if (res != 0)
+			return fail(fmt("mkdir returned %d, errno %s", res, errno_name(err).c_str()));
+		if (!rack::system::isDirectory(path))
+			return fail("mkdir returned 0, but there's no directory");
+		::remove(path.c_str());
+		if (err != EDOM)
+			return fail(fmt("created, but errno changed from EDOM to %s", errno_name(err).c_str()));
+		return pass();
+	}
+
+	// libstdc++ reads errno after mkdir() fails: only EEXIST for an existing directory means "nothing to do". Any
+	// other value is reported as the error, except 0, which counts as no error, so start with a stale value
+	Outcome fs_create_directory_existing() {
+		errno = EDOM;
+		try {
+			if (std::filesystem::create_directory(base + "/full"))
+				return fail("returned true for an existing directory");
+		} catch (std::filesystem::filesystem_error const &e) {
+			return fail(fmt("threw filesystem_error: %s", e.what()));
+		}
+		return pass();
+	}
+
+	//
 	// stat(): the plugin calls the firmware's, through the SDK's __wrap_stat() (stat_wrap.c), which sets errno
 	//
 
@@ -424,6 +475,12 @@ inline const std::array<Suite::Test, Suite::NumTests> Suite::tests{{
 	Test{"remove_non_empty_dir", &Suite::remove_non_empty_dir, false},
 	Test{"remove_on_ramdisk", &Suite::remove_on_ramdisk, false},
 	Test{"remove_file", &Suite::remove_file, false},
+
+	Test{"mkdir_existing_dir", &Suite::mkdir_existing_dir, false},
+	Test{"mkdir_in_missing_dir", &Suite::mkdir_in_missing_dir, false},
+	Test{"mkdir_on_ramdisk", &Suite::mkdir_on_ramdisk, false},
+	Test{"mkdir_new_dir", &Suite::mkdir_new_dir, false},
+	Test{"fs_create_directory_existing", &Suite::fs_create_directory_existing, false},
 
 	Test{"stat_missing_file", &Suite::stat_missing_file, false},
 	Test{"fs_exists_missing_file", &Suite::fs_exists_missing_file, false},

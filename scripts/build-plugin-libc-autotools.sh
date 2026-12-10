@@ -474,7 +474,7 @@ delete_members libc-plugin.a \
 	libc_a-closer.o libc_a-fstatr.o libc_a-gettimeofdayr.o \
 	libc_a-isattyr.o libc_a-lseekr.o libc_a-openr.o libc_a-readr.o \
 	libc_a-sbrkr.o libc_a-signalr.o libc_a-timesr.o libc_a-writer.o \
-	libc_a-unlinkr.o
+	libc_a-unlinkr.o libc_a-mkdirr.o
 
 # Use the lightweight verbose terminate handler instead of the demangler
 delete_members libstdc++-plugin.a vterminate.o cp-demangle.o

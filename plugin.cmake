@@ -172,6 +172,9 @@ function(create_plugin)
     # Sets the plugin's errno when stat() fails (see stat_wrap.c). Needs -Wl,--wrap=stat (below)
     target_sources(${LIB_NAME} PRIVATE ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/stat_wrap.c)
 
+    # Sets the plugin's errno when mkdir() fails (see mkdir.c)
+    target_sources(${LIB_NAME} PRIVATE ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/mkdir.c)
+
     target_compile_definitions(${LIB_NAME} PRIVATE METAMODULE)
     target_compile_options(${LIB_NAME} PRIVATE 
         -fvisibility=hidden

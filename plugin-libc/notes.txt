@@ -51,6 +51,12 @@ remove() and unlink():
   firmware syscall writes. Plugins that call remove() need firmware that
   exports _unlink_r.
 
+mkdir():
+- newlib's _mkdir_r (mkdirr.o) is removed too. It's not a syscall newlib
+  calls itself, and it calls _mkdir, which the firmware doesn't export.
+  The SDK's mkdir.c defines mkdir() as a call to the firmware's _mkdir_r,
+  which sets errno in the plugin.
+
 Autotools build of archive:
 scripts/build-plugin-libc-autotools.sh builds the plugin libc/libstdc++
 archive from the real newlib and libstdc++ autotools build systems
