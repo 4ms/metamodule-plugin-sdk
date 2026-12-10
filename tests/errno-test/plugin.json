@@ -1,0 +1,16 @@
+{
+	"slug": "ErrnoTest",
+	"name": "Errno Test",
+	"version": "2.0.0",
+	"license": "GPL-3.0-or-later",
+	"brand": "ErrnoTest",
+	"author": "4ms Company",
+	"description": "Test plugin for errno after failed file calls",
+	"modules": [
+		{
+			"slug": "ErrnoTest",
+			"name": "Errno Test",
+			"description": "Makes file calls fail on purpose and checks that the plugin sees the right errno"
+		}
+	]
+}

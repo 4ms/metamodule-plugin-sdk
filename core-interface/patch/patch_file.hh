@@ -30,10 +30,10 @@ void mark_patch_modified();
 // Future variations of the MetaModule might support more volumes, so keep that in mind.
 //
 // You can test the path like this:
-//    if (Patch::patch_volume().is_equal("usb:/"))
+//    if (Patch::get_volume().is_equal("usb:/"))
 //
 // You can use the volume to create a path:
-//    std::string tmp_path = std::string(Patch::patch_volume()) + "tmp.json";
+//    std::string tmp_path = std::string(Patch::get_volume()) + "tmp.json";
 //
 StaticString<7> get_volume();
 

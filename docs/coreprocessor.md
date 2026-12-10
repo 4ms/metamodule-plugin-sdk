@@ -1,8 +1,8 @@
 # CoreProcessor
 
 This document provides an overview of the CoreProcessor class.
-It focuses on help for creating native plugins, also
-called "Native" plugins.
+It focuses on help for creating native plugins (plugins that
+are not ported from VCV Rack).
 When porting modules from VCV Rack, the rack-interface
 layer interfaces between the VCV Rack code and the plugin SDK's API.
 However, it still may be useful to read this to understand what's
@@ -18,14 +18,16 @@ public:
     virtual void update() = 0;
     virtual void set_samplerate(float sr) = 0;
     virtual void set_param(int param_id, float val) = 0;
-    virtual float get_param(int param_id) const = 0;
     virtual void set_input(int input_id, float val) = 0;
     virtual float get_output(int output_id) const = 0;
 
     // All functions below here are not required to implement if you aren't using them
 
+    // Reading back param values (strongly recommended):
+    virtual float get_param(int param_id) const { return 0; }
+
     // For using LEDs and text displays:
-    virtual float get_led_brightness(int led_id) { return 0; }
+    virtual float get_led_brightness(int led_id) const { return 0; }
     virtual size_t get_display_text(int display_id, std::span<char> text) { return 0; }
 
     // Responding to jacks being plugged/unplugged
@@ -67,7 +69,7 @@ value of a knob, button, switch, etc. The value `val` will be in the range
 0..1. The function must check if `param_id` is a valid value, and do nothing if
 it's invalid. 
 
-- `void get_param(int param_id)` Called by the audio engine and GUI engine to get
+- `float get_param(int param_id)` Called by the audio engine and GUI engine to get
 the value of a knob, button, switch, etc. Must return 0..1. The function must
 check if `param_id` is a valid value, and should return 0 if it's invalid. Note
 that the value returned by `get_param` might be different than the value the
@@ -109,8 +111,8 @@ The following functions are never called by the audio engine and therefore do
 not have real-time requirements:
 
 - `float get_led_brightness(int led_id)`: Called by the GUI engine to get the
-  brightness of a light. Must return a value from 0 to 1, where 0 if off, and 1
-  is full brightness. for RGB or dual-color lights, each element of the
+  brightness of a light. Must return a value from 0 to 1, where 0 is off, and 1
+  is full brightness. For RGB or dual-color lights, each element of the
   multi-color light will have its own led_id, so this function should return
   the brightness of one color component. This function is called every GUI
   update frame (max every 16ms). Since there can be large numbers of LEDs in a
@@ -121,7 +123,7 @@ not have real-time requirements:
 
 - `size_t get_display_text(int display_id, std::span<char> text)`: This
   function is called by the GUI engine to get text that should be displayed in
-  a DynamicTextDisplay element. If you module has no DynamicTextDisplay
+  a DynamicTextDisplay element. If your module has no DynamicTextDisplay
   elements, then it will never be called and can be omitted from the class. The
   function should check if the display_id is valid and return 0 if not.
   Otherwise, it should fill the `text` parameter with text and return the
@@ -135,7 +137,7 @@ not have real-time requirements:
 
 
 - `void load_state(std::string_view state_data)`: This function is called when
-  a module is first loaded or when its re-initialized (via a user clicking
+  a module is first loaded or when it's re-initialized (via a user clicking
   "Reset" in the Module Action menu). Modules are allowed to save their state
   into the patch file. They can use whatever format they wish as long as it can
   be represented by a std::string. Typically, json or base64 encoding are used.
@@ -177,8 +179,8 @@ not have real-time requirements:
       draw plus other things will determine the actual frequency that this is called.
       Note that you do not need to redraw everything each time this is called. 
       If only one pixel changes, then just change that one value in the pixel buffer.
-      If no pixels changed, reutrn `false` and the GUI will not update the screen.
-      OTherwise, return `true` and the GUI will use the pixel buffer to update the screen.
+      If no pixels changed, return `false` and the GUI will not update the screen.
+      Otherwise, return `true` and the GUI will use the pixel buffer to update the screen.
     - `hide_graphic_display`: this is called when the display is no longer
       being drawn and should be de-allocated. Once this is called, the
       `draw_graphic_display` function will not be called unless another call to

@@ -10,9 +10,9 @@ The three ways of customization are:
 
 The goal is to make the Module View element roller easier for users to navigate
 and find what they are looking for. These are completely GUI features, they
-doesn't change the way params or signals are processed. They also only effect
+don't change the way params or signals are processed. They also only affect
 the ModuleView page, so anywhere else that param or jack names appear will not
-be effected.
+be affected.
 
 All of these layout features are specified in the `plugin-mm.json` file.
 They work the same for native (`CoreProcessor`) modules and for modules ported
@@ -65,7 +65,7 @@ is a group name, and its value is the list of elements in that group:
 }
 ```
 
-The elements will be displyaed in the order they're written. A group can mix
+The elements will be displayed in the order they're written. A group can mix
 element types — knobs, switches, and jacks can all be in the same group. 
 
 Each element can be specified using any of the ways described below in the
@@ -123,7 +123,7 @@ removed from each member's name. This saves space on the screen. For example:
 
 ```json
 "groups": {
-	"Red": ["Red Speed", "Red Size", "Red Jitter", "Cross Moduation"],
+	"Red": ["Red Speed", "Red Size", "Red Jitter", "Cross Modulation"],
 	"Channel A": ["Time A", "Channel Level A", "Send A to B"]
 }
 ```
@@ -156,7 +156,7 @@ The rules:
 - Matching is case-sensitive.
 - If every word in the element's name would be removed, the name is shown unchanged.
 
-If you don't want words removed, you can specify a custom name, as described below in [Naming](#naming).
+If you don't want words removed, you can specify a custom name, as described below in [Names](#names).
 
 You also can write the group's name so none of its words match. For example,
 "Chan.A", "(A)", "Channel A:", "ChannelA", "Channel-A" would not change "Feedback A".
@@ -216,7 +216,7 @@ typing.
 
 ## Specifying elements
 
-An element can be specified in one of three ways: by display name, by enum, or by ID.
+An element can be specified in one of three ways: by display name, by enum, or by index.
 You can mix-and-match methods even within the same group.
 
 ### By display name
@@ -234,12 +234,12 @@ An exact match always wins over one that needed the " In"/" Out" appended. So if
 a module has both a "Pitch" knob and a "Pitch" input (shown as "Pitch In"),
 `"Pitch"` finds the knob and `"Pitch In"` finds the jack.
 
-This is sometimes the most natual and easiest way to make groups. But, the
+This is sometimes the most natural and easiest way to make groups. But, the
 downside is that if you make a typo or don't write the name exactly, your
 plugin will still compile. When you run the plugin on hardware, you'll see a
 warning printed in the console, but no other indicators. So, if you use this
 method, always check your groups after making changes: on hardware, or with
-`scripts/check_element_layout.py` (see [Checking groups, order, and names](#checking-groups-order-and-names)).
+`scripts/check_element_layout.py` (see [Checking for mistakes](#checking-for-mistakes)).
 
 ### By enum 
 
@@ -259,7 +259,7 @@ class MyModule : rack::Module {
 	};
 ```
 
-For native modules, use the enums like `CutoffKnob` or `AudioIn` from the `Elems` enum:
+For native modules, use the enums like `CutoffKnob` or `AudioIn` from the `Elem` enum:
 
 ```
 struct MyModuleInfo : ModuleInfoBase {
@@ -272,7 +272,7 @@ struct MyModuleInfo : ModuleInfoBase {
 
 This way is compile-time checked, and you'll see typos and errors immediately, so
 that's a big help if you have a lot of modules. The downside is that it won't work
-for modules that don't use the typical VCV or CoreProcess enum patterns.
+for modules that don't use the typical VCV or CoreProcessor enum patterns.
 
 If you use this method, then you must also include the `class` field like this:
 
@@ -288,15 +288,16 @@ If you use this method, then you must also include the `class` field like this:
 ```
 
 The `class` field's value should be the exact C++ name of the class that **defines**
-the enums. Usually that's your Module (the class that derives from `rack::Module`), e.g.:
+the enums. Usually that's your Module (the class that derives from `rack::Module`), or for
+native modules, your Info struct (the one that derives from `ModuleInfoBase`), e.g.:
 ```
 class MyModule1 : rack::Module {  // <<<< "class": "MyModule1"
 
 // or you might see:
 class MyModule2 : Module {  // <<<< "class": "MyModule2"
 
-// For native modules:
-class MyModule3 : CoreProcessor {  // <<<< "class": "MyModule3"
+// For native modules, the enums are in the Info struct:
+struct MyModule3Info : ModuleInfoBase {  // <<<< "class": "MyModule3Info"
 ```
 
 #### Rules and special cases for using enums
@@ -436,7 +437,7 @@ hardware, which is a great workflow. If you do this, you'll see most of the same
 messages that you would see on hardware when you open your module in the ModuleView page.
 See [external plugins](https://github.com/4ms/metamodule/blob/main/docs/simulator-ext-plugins.md)
 in the Simulator docs for instructions on how to run your plugin in the simulator.
-You do not need Developer mode enabled to see the errors when running on the simalator.
+You do not need Developer Mode enabled to see the errors when running on the simulator.
 
 ## Using groups in the simulator with external plugins
 

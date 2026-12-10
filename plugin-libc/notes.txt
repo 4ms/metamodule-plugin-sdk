@@ -44,8 +44,12 @@ Streams:
   the firmware
 - Enable the C++20 sstream instantiations
 
-Note: the firmware does not provide _unlink_r, so std::remove() is not
-supported in plugins.
+remove() and unlink():
+- newlib's _unlink_r (unlinkr.o) is removed, like the other _*_r
+  syscalls, so it binds to the firmware's. That one sets errno in the
+  plugin; newlib's set the plugin's global errno variable, which no
+  firmware syscall writes. Plugins that call remove() need firmware that
+  exports _unlink_r.
 
 Autotools build of archive:
 scripts/build-plugin-libc-autotools.sh builds the plugin libc/libstdc++

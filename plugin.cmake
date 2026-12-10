@@ -169,6 +169,9 @@ function(create_plugin)
 
     target_sources(${LIB_NAME} PRIVATE ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/memalign_r.c)
 
+    # Sets the plugin's errno when stat() fails (see stat_wrap.c). Needs -Wl,--wrap=stat (below)
+    target_sources(${LIB_NAME} PRIVATE ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/stat_wrap.c)
+
     target_compile_definitions(${LIB_NAME} PRIVATE METAMODULE)
     target_compile_options(${LIB_NAME} PRIVATE 
         -fvisibility=hidden
@@ -195,6 +198,8 @@ function(create_plugin)
         # own objects are linked directly (not via an archive), so init() and
         # sdk_version() remain exported.
         -Wl,--exclude-libs,ALL
+        # Route every call to stat() through __wrap_stat() in stat_wrap.c
+        -Wl,--wrap=stat
         -nostartfiles 
         -nostdlib
         ${ARCH_MP15x_A7_FLAGS}

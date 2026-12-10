@@ -85,7 +85,7 @@ needs to be saved in the module's state (`save_state()` for native modules, or
 A common example is the file path for a sample or wavetable file that the user
 selects with the File Browser. When a user picks a file to be used with your
 module, you should call `mark_patch_modified()` to indicate to the user that
-they need to save the patch file. Otherwise the user might not realized they 
+they need to save the patch file. Otherwise the user might not realize they 
 have to save the patch in order to have that file loaded the next time they
 open the patch.
 
@@ -130,14 +130,14 @@ Example usage:
 using namespace MetaModule;
 
 // You can test the path like this (safe to do in any context):
-if (Patch::patch_volume().is_equal("ram:/")) {
+if (Patch::get_volume().is_equal("ram:/")) {
     //...
 }
 
 // You can use the volume to create a path (only safe to use std::string in the
 // constructor or an AsyncThread) 
 
-std::string tmp_path = std::string(Patch::patch_volume()) + "tmp.json";
+std::string tmp_path = std::string(Patch::get_volume()) + "tmp.json";
 
 ```
 
@@ -145,9 +145,9 @@ std::string tmp_path = std::string(Patch::patch_volume()) + "tmp.json";
 *Note:*
 `StaticString` is a simple string class that stores an array of characters
 without dynamic memory. In this case, `StaticString<7>` is an array of 8 chars
-(maxmimum of 7 chars in the string plus 1 null-termination). It easily converts
+(maximum of 7 chars in the string plus 1 null-termination). It easily converts
 to/from std::string_view. You can see how `StaticString` works by looking at
-the class in [cpputil/util/static_string.hh]
+the class in [cpputil/util/static_string.hh](../cpputil/util/static_string.hh).
 
 ### Patch::get_path()
 
@@ -155,7 +155,7 @@ the class in [cpputil/util/static_string.hh]
 std::string get_path();
 ```
 
-Returns the full path to the patch file as dynamically allocated string.
+Returns the full path to the patch file as a dynamically allocated string.
 Example: "usb:/live-set-01/random-drums.yml"
 Do not use in audio context (since it will allocate).
 
@@ -169,10 +169,29 @@ using namespace MetaModule;
 
 // Open a .dat file in the same directory as the patch file (with the same stem, e.g. patch.yml => patch.dat)
 std::string patch_path = Patch::get_path();
-std::string data_path = std::filesystem::path(patch_path).stem().string() + ".dat";
+std::string data_path = std::filesystem::path(patch_path).replace_extension(".dat").string();
 auto fil = fopen(data_path.c_str(), "w+");
+```
 
+### Patch::get_dir()
 
+```c++
+std::string get_dir();
+```
+
+Like `get_path()`, but returns only the directory containing the patch file
+(without the patch file name), as a dynamically allocated string.
+Example: "usb:/live-set-01/"
+Do not use in audio context (since it will allocate).
+
+Example usage:
+
+```c++
+#include "patch/patch_file.hh"
+using namespace MetaModule;
+
+// Path to a file in the same directory as the patch file:
+std::string samples_path = Patch::get_dir() + "samples/kick.wav";
 ```
 
 ## Memory
@@ -188,7 +207,7 @@ uint32_t free_memory();
 ```
 
 Returns the free memory available for allocation (malloc, new, etc.)
-This memory is not necessarily contigious, so there is no guarentee that you
+This memory is not necessarily contiguous, so there is no guarantee that you
 can allocate a block the size of the value returned. However, if the value is
 smaller than what you want to allocate, then you know for sure that your
 allocation would fail. Another use for this is to make an allocation that's
@@ -230,7 +249,7 @@ uint32_t total_memory();
 
 Returns the total memory available to all modules.
 This value is subject to change from firmware to firmware version.
-On the latest firmware at time of writing (v2.0.12), this returns 304087040
+On the latest firmware at time of writing (v2.4.1), this returns 304087040
 (290MB). Typically the only usage for this would be to compare this to the
 result from `free_memory()` to get a sense if memory is nearly full or not.
 
@@ -265,7 +284,7 @@ first and make sure it returns true or else you will not get a unique random val
 Example usage:
 
 ```c++
-#include "system/memory.hh"
+#include "system/random.hh"
 using namespace MetaModule;
 
 
@@ -298,7 +317,7 @@ wrapper for `std::rand()`.
 Example usage:
 
 ```c++
-#include "system/memory.hh"
+#include "system/random.hh"
 using namespace MetaModule;
 
 

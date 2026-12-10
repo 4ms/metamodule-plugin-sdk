@@ -1,0 +1,12 @@
+{
+	"MetaModuleBrandName": "Errno Test",
+	"MetaModuleBrandSlug": "ErrnoTest",
+	"MetaModulePluginMaintainer": "4ms Company",
+	"MetaModuleDescription": "Test plugin for errno after failed file calls",
+	"MetaModuleIncludedModules": [
+		{
+			"slug": "ErrnoTest",
+			"name": "Errno Test"
+		}
+	]
+}

@@ -40,17 +40,16 @@ You can use these exactly as they are used on a desktop computer. However, there
   read or write files in the module's `process()` or `update()` function.
   Accessing the filesystem is allowed only in the module's constructor and
   destructor, `load_state` or `save_state` function (`dataToJson` and `dataFromJson` 
-  for VCV ports), in any GUI code (`*_graphic_display()`), VCV context menus,
+  for VCV ports), in any GUI code (`*_graphic_display()`), context menus (VCV or native),
   and in AsyncThreads. See [CoreProcessor](./coreprocessor.md) for a detailed discussion.
 
 
   Note: do not access the filesystem in the audio context. This is 
   also true for desktop computer usage, but due to the threading model
-  and speed of modern disks, it might only cause problems on some user's 
+  and speed of modern disks, it might only cause problems on some users' 
   computers some of the time, and appear to work OK other times.
   However, it violates DSP best practices and should be avoided
   regardless of the intended platform.
-
 
 
 ## Creating directories
@@ -60,8 +59,8 @@ with `mkdir()` from `<sys/stat.h>`. The `mode` argument is ignored. Like any
 filesystem access, this is not allowed in the audio context.
 
 `mkdir()` creates one directory, so the parent must already exist. It returns 0
-on success, or -1 if the directory wasn't created: it (or a file with that
-name) already exists, the parent doesn't exist, the drive isn't present, the
+on success, or -1 if the directory wasn't created: something with that
+name already exists, the parent doesn't exist, the drive isn't present, the
 path isn't on the SD Card or USB drive, or the disk is full or write-protected.
 Directories can't be created on the internal drive (`nor:/`) or the RAM disk
 (`ram:/`).
@@ -81,7 +80,11 @@ if (stat("sdc:/MyBrand", &st) == 0 && S_ISDIR(st.st_mode)) {
 }
 ```
 
-VCV ports can use `rack::system::createDirectory()` and `rack::system::createDirectories()`, which work as they do in VCV Rack: they return true if the (last) directory was created, and false if it already existed or could not be created. `createDirectories()` creates any missing parent directories too.
+VCV ports can create directories on the SD card or USB drive using
+`rack::system::createDirectory()` and `rack::system::createDirectories()`.
+These work as they do in VCV Rack: they return true if the (last) directory was
+created, and false if it already existed or could not be created.
+`createDirectories()` creates any missing parent directories too.
 
 ```c++
 rack::system::createDirectories("usb:/MyBrand/presets");
