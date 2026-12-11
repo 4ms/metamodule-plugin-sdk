@@ -4,8 +4,8 @@ Test plugin for `errno` after file calls fail.
 
 A plugin links its own libc, with its own `errno`. When a plugin calls `fopen()`, `read()`, `remove()` and so on,
 its libc calls the firmware's reentrant syscalls (`_open_r`, `_read_r`, `_unlink_r`, ...), passing its own reent
-struct. The SDK's `mkdir()` calls the firmware's `_mkdir_r` the same way. The firmware sets `errno` in the plugin by
-writing the error into that struct.
+struct. The SDK's `mkdir()` and `fsync()` call the firmware's `_mkdir_r` and `_fsync_r` the same way. The firmware
+sets `errno` in the plugin by writing the error into that struct.
 
 This plugin makes file calls fail on purpose and checks the `errno` it sees.
 
@@ -54,6 +54,9 @@ The tests use `errnotest/` on the volume and leave it there. Delete it when you'
 | `mkdir_on_ramdisk` | `mkdir("ram:/...")` | `EACCES` |
 | `mkdir_new_dir` | `mkdir()` of a new directory, then `remove()` | returns 0, directory made, `errno` unchanged |
 | `fs_create_directory_existing` | `std::filesystem::create_directory()` of a directory that exists | false, no exception |
+| `fsync_bad_fd` | `fsync()` of a file descriptor that isn't open | `EBADF` |
+| `fsync_stdout` | `fsync(STDOUT_FILENO)` | `EINVAL` |
+| `fsync_file` | `fsync()` of a file open for writing | returns 0, `errno` unchanged |
 | `stat_missing_file` | `stat()` of a missing file | `ENOENT` |
 | `fs_exists_missing_file` | `std::filesystem::exists()` of a missing file, with and without an `error_code` | false, no exception, no error |
 | `fs_exists_file` | `std::filesystem::exists()` and `is_regular_file()` of a file | true |

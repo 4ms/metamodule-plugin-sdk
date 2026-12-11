@@ -65,7 +65,7 @@ The following calls set the module's `errno` when they fail:
 - `fopen()`, `fread()`, `fwrite()`, `fseek()`, `fclose()` and the other `stdio`
   functions
 - `open()`, `read()`, `write()`, `lseek()`, `close()`
-- `remove()`, `unlink()`, `mkdir()`
+- `remove()`, `unlink()`, `mkdir()`, `fsync()`
 
 `stat()` sets `errno` to `ENOENT` whenever it fails. This also makes `std::filesystem` functions like `exists()` and `is_directory()`
 return false for a missing file, instead of throwing `filesystem_error`.
@@ -77,7 +77,7 @@ The values a module can see:
 | `ENOENT` | The file or a directory in its path doesn't exist |
 | `EACCES` | Not allowed: opening a file on `nor:/`, removing on `nor:/` or `ram:/`, creating a directory anywhere but `sdc:/` or `usb:/`, opening a read-only file for writing, or removing a directory that isn't empty |
 | `EEXIST` | Something with that name already exists (`mkdir()`, or `open()` with `O_CREAT \| O_EXCL`) |
-| `EINVAL` | The path isn't valid, or is too long |
+| `EINVAL` | The path isn't valid, or is too long, or `fsync()` was given stdin, stdout or stderr |
 | `ENOSPC` | The disk or directory is full (`mkdir()`) |
 | `EBUSY` | The file is open, and the firmware doesn't allow this while it is |
 | `EMFILE` | Too many files are open |
@@ -156,11 +156,11 @@ fflush(f);
 fsync(fileno(f));
 ```
 
-`fsync()` returns 0 on success, or -1 if the file isn't open, the drive was
-removed or didn't respond, or on any other error. A module won't see the
-`errno` value the firmware sets, because it has its own copy of the C library.
-Modules can't write to the RAM disk, so there `fsync()` has nothing to do and
-returns 0.
+`fsync()` returns 0 on success, or -1 if it failed, with `errno` set (see
+[Errors and errno](#errors-and-errno)): `EBADF` if the file isn't open,
+`ENODEV` if the drive was removed, `ETIMEDOUT` if it didn't respond, or `EIO`
+for any other error. Modules can't write to the RAM disk, so there `fsync()`
+has nothing to do and returns 0.
 
 A call takes a few milliseconds on an SD card and 10 to 25 ms on a USB drive.
 `fflush()` has already written the data, so `fsync()` only updates the file's

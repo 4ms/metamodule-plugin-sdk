@@ -1,7 +1,7 @@
 // Test plugin for errno after failed file calls. See README.md.
 //
 // A plugin has its own libc, with its own errno. The firmware sets it through the reent struct that the plugin's libc
-// passes to the firmware's syscalls (_open_r, _read_r, _unlink_r, _mkdir_r, ...). The Run button makes file calls fail
+// passes to the firmware's syscalls (_open_r, _read_r, _unlink_r, _mkdir_r, _fsync_r, ...). The Run button makes file calls fail
 // on purpose, on the SD Card or USB drive (chosen by the switch), and checks the errno the plugin sees. Results are
 // printed to the console.
 
@@ -142,7 +142,7 @@ public:
 		bool required; // if it fails, the rest of the suite can't run
 	};
 
-	static constexpr size_t NumTests = 24;
+	static constexpr size_t NumTests = 27;
 	static const std::array<Test, NumTests> tests;
 
 	void begin(unsigned volume) {
@@ -392,6 +392,41 @@ public:
 	}
 
 	//
+	// fsync(): the SDK's fsync() (fsync.c) calls the firmware's _fsync_r
+	//
+
+	Outcome fsync_bad_fd() {
+		errno = 0;
+		int res = ::fsync(BadFd);
+		return expect_errno(res != 0, errno, EBADF);
+	}
+
+	Outcome fsync_stdout() {
+		errno = 0;
+		int res = ::fsync(STDOUT_FILENO);
+		return expect_errno(res != 0, errno, EINVAL);
+	}
+
+	Outcome fsync_file() {
+		FILE *f = fopen((base + "/fsync.txt").c_str(), "w");
+		if (!f)
+			return fail("can't open fsync.txt for writing");
+		fputs("errnotest\n", f);
+		fflush(f);
+
+		errno = EDOM;
+		int res = ::fsync(fileno(f));
+		int err = errno;
+		fclose(f);
+		::remove((base + "/fsync.txt").c_str());
+		if (res != 0)
+			return fail(fmt("fsync returned %d, errno %s", res, errno_name(err).c_str()));
+		if (err != EDOM)
+			return fail(fmt("synced, but errno changed from EDOM to %s", errno_name(err).c_str()));
+		return pass();
+	}
+
+	//
 	// stat(): the plugin calls the firmware's, through the SDK's __wrap_stat() (stat_wrap.c), which sets errno
 	//
 
@@ -481,6 +516,10 @@ inline const std::array<Suite::Test, Suite::NumTests> Suite::tests{{
 	Test{"mkdir_on_ramdisk", &Suite::mkdir_on_ramdisk, false},
 	Test{"mkdir_new_dir", &Suite::mkdir_new_dir, false},
 	Test{"fs_create_directory_existing", &Suite::fs_create_directory_existing, false},
+
+	Test{"fsync_bad_fd", &Suite::fsync_bad_fd, false},
+	Test{"fsync_stdout", &Suite::fsync_stdout, false},
+	Test{"fsync_file", &Suite::fsync_file, false},
 
 	Test{"stat_missing_file", &Suite::stat_missing_file, false},
 	Test{"fs_exists_missing_file", &Suite::fs_exists_missing_file, false},

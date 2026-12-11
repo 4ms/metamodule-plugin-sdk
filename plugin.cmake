@@ -175,6 +175,9 @@ function(create_plugin)
     # Sets the plugin's errno when mkdir() fails (see mkdir.c)
     target_sources(${LIB_NAME} PRIVATE ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/mkdir.c)
 
+    # Sets the plugin's errno when fsync() fails (see fsync.c)
+    target_sources(${LIB_NAME} PRIVATE ${CMAKE_CURRENT_FUNCTION_LIST_DIR}/fsync.c)
+
     target_compile_definitions(${LIB_NAME} PRIVATE METAMODULE)
     target_compile_options(${LIB_NAME} PRIVATE 
         -fvisibility=hidden

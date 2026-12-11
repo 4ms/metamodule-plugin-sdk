@@ -2,26 +2,30 @@
 
 ### v2.5.0 (unreleased)
 - Modules can remove files and empty directories on the SD card or USB drive
-  with `remove()` and `unlink()`, and VCV ports with `rack::system::remove()`.
-  See [Removing files](docs/filesystem-syscalls.md#removing-files).
+  with `remove()` and `unlink()`, and VCV ported modules can also use
+  `rack::system::remove()`. See [Removing
+  files](docs/filesystem-syscalls.md#removing-files).
 - `mkdir()` is added to the API. Modules can use this to create directories on the
   SD card or USB drive. 
   - Added test plugin: `tests/mkdir-test`.
 - `errno` is set in the module when file calls fail: `fopen()` and the other
   `stdio` functions, `open()`, `read()`, `write()`, `lseek()`, `close()`,
-  `remove()`, `unlink()` and `mkdir()`. 
+  `remove()`, `unlink()`, `mkdir()` and `fsync()`. 
   See [Errors and errno](docs/filesystem-syscalls.md#errors-and-errno).
-- `stat()` sets `errno` to `ENOENT` when it fails. Plugins are
-  now linked with `-Wl,--wrap=stat`, and the SDK adds `stat_wrap.c` to each plugin.
+    - Added test plugin: `tests/errno-test`.
+    - Fixed `std::filesystem::create_directory()` throwing
+      for a directory that already exists, if `errno` was left nonzero by an earlier
+      call.
+    - `stat()` sets `errno` to `ENOENT` when it fails. Plugins are
+      now linked with `-Wl,--wrap=stat`, and the SDK adds `stat_wrap.c` to each plugin.
 - Fixed `std::filesystem::exists()`, `is_directory()` and similar throwing
   `filesystem_error` for a missing file, instead of returning false.
-- `mkdir()` sets `errno` through the firmware's `_mkdir_r`: the SDK adds
-  `mkdir.c` to each plugin. Fixed `std::filesystem::create_directory()` throwing
-  for a directory that already exists, if `errno` was left nonzero by an earlier
-  call.
 - The prebuilt plugin-libc archives no longer contain newlib's `_unlink_r` or
   `_mkdir_r`, so plugins use the firmware's.
   - Added test plugin: `tests/errno-test`.
+- Modules can call `fsync()`, which is a wrapper for `_fsync_r()` which is added to the API.
+  See [Filesystem Calls](docs/filesystem-syscalls.md#keeping-an-open-file-safe-fsync).
+    - Added test plugin: `tests/fsync-test`.
 
 ### v2.4.1
 - `register_module()` has new overloads that don't take a brand string, e.g.:

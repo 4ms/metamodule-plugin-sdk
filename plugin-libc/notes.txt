@@ -57,6 +57,11 @@ mkdir():
   The SDK's mkdir.c defines mkdir() as a call to the firmware's _mkdir_r,
   which sets errno in the plugin.
 
+fsync():
+- Neither newlib nor plugin-libc has fsync() or _fsync_r. The firmware
+  defines _fsync_r, and the SDK's fsync.c defines fsync() as a call to it,
+  which sets errno in the plugin.
+
 Autotools build of archive:
 scripts/build-plugin-libc-autotools.sh builds the plugin libc/libstdc++
 archive from the real newlib and libstdc++ autotools build systems

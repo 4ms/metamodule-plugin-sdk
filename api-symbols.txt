@@ -1363,6 +1363,7 @@ _exit
 _fini
 _free_r
 _fstat_r
+_fsync_r
 _getpid_r
 _gettimeofday
 _gettimeofday_r
@@ -1546,7 +1547,6 @@ drwav_write_raw
 expm1l
 fdopendir
 free
-fsync
 gettimeofday
 glfwGetClipboardString
 glfwSetClipboardString
