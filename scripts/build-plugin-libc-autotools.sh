@@ -317,13 +317,18 @@ echo "==== 3. libstdc++"
 # Extra seeds for probes that only exist in newer libstdc++ versions:
 #  - the chdir/chmod/getcwd/mkdir link-tests (gcc >= 13) fail on bare metal
 #    (the ARM toolchain's c++config.h has them undefined)
+#  - except mkdir, which is deliberately enabled, unlike the toolchain: plugins
+#    have mkdir() (the SDK's mkdir.c, calling the firmware's _mkdir_r), and
+#    without it std::filesystem::create_directory() and create_directories()
+#    always fail with ENOSYS. gcc 12 has no probe and always uses mkdir().
+#    The c++config.h check below allows this one difference.
 #  - std::stacktrace support (in libstdc++exp.a, not merged into our archive)
 #    is enabled in the ARM toolchains from 14.3 on, and must match in
 #    c++config.h (13.3 ships with it disabled)
 EXTRA_LIBSTDCXX_ARGS=""
 if [ "$GCC_MAJOR" -ge 13 ]; then
 	EXTRA_LIBSTDCXX_ARGS="glibcxx_cv_chdir=no glibcxx_cv_chmod=no
-		glibcxx_cv_getcwd=no glibcxx_cv_mkdir=no"
+		glibcxx_cv_getcwd=no glibcxx_cv_mkdir=yes"
 fi
 if [ "$GCC_MAJOR" -ge 14 ]; then
 	EXTRA_LIBSTDCXX_ARGS="$EXTRA_LIBSTDCXX_ARGS --enable-libstdcxx-backtrace=yes"
@@ -378,6 +383,10 @@ echo "==== 3a. verify c++config.h matches the toolchain's"
 # backported that configure probe, which the gcc-14.2.0 release tarball
 # lacks. The macro is never referenced anywhere in libstdc++ (headers or
 # src), so the difference is cosmetic.
+#
+# _GLIBCXX_USE_MKDIR is ignored: it's enabled on purpose (see step 3). Only
+# the compiled library (src/filesystem) reads it, never the headers plugins
+# compile against, so it can differ from the toolchain's c++config.h.
 MULTIDIR=$("$TC/arm-none-eabi-gcc" $ARCH_FLAGS -print-multi-directory)
 TC_CXXCONF="$TC_INCLUDE/c++/$("$TC/arm-none-eabi-gcc" -dumpversion)/arm-none-eabi/$MULTIDIR/bits/c++config.h"
 if [ ! -f "$TC_CXXCONF" ]; then
@@ -386,8 +395,8 @@ if [ ! -f "$TC_CXXCONF" ]; then
 	exit 1
 fi
 GEN_CXXCONF="build-libstdcxx/include/arm-none-eabi/bits/c++config.h"
-if ! diff <(grep -E "^#define _GLIBCXX|^/\* #undef _GLIBCXX" "$GEN_CXXCONF" | grep -v "__GLIBCXX__\|_GLIBCXX_HAVE_O_NONBLOCK" | sort) \
-          <(grep -E "^#define _GLIBCXX|^/\* #undef _GLIBCXX" "$TC_CXXCONF" | grep -v "__GLIBCXX__\|_GLIBCXX_HAVE_O_NONBLOCK" | sort); then
+if ! diff <(grep -E "^#define _GLIBCXX|^/\* #undef _GLIBCXX" "$GEN_CXXCONF" | grep -v "__GLIBCXX__\|_GLIBCXX_HAVE_O_NONBLOCK\|_GLIBCXX_USE_MKDIR" | sort) \
+          <(grep -E "^#define _GLIBCXX|^/\* #undef _GLIBCXX" "$TC_CXXCONF" | grep -v "__GLIBCXX__\|_GLIBCXX_HAVE_O_NONBLOCK\|_GLIBCXX_USE_MKDIR" | sort); then
 	echo "ERROR: generated c++config.h differs from the toolchain's (left column is" >&2
 	echo "       what this build produced, right is $TC_CXXCONF)." >&2
 	echo "       Usually this means the ac_cv_*/glibcxx_cv_* seeds above need" >&2
