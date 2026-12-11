@@ -65,11 +65,10 @@ The tests use `errnotest/` on the volume and leave it there. Delete it when you'
 `newlib_write_to_read_only_stream` is a control. The plugin's own libc sets `errno` for that error, without the
 firmware, so it passes on any firmware. If it fails, the plugin isn't reading its `errno` at all.
 
-A plugin's `stat()` is the firmware's, not its own libc's, so on its own it sets the firmware's `errno`. Plugins are
-linked with `-Wl,--wrap=stat`, which sends every call to `stat()`, including libstdc++'s, through `__wrap_stat()` in
-the SDK's `stat_wrap.c`. That sets the plugin's `errno` when `stat()` fails. Without it, the `std::filesystem` tests
-fail: libstdc++ reads `errno` to tell a missing file from an error, and the overloads without an `error_code` throw
-`filesystem_error` for a missing file. `create_directory()` likewise reads `errno` after `mkdir()` fails, and throws
+A plugin's libc has no `stat()`. The SDK's `stat.c` provides one, which calls the firmware's `_stat_r` the same way
+as `mkdir()`, so every call to `stat()`, including libstdc++'s, sets the plugin's `errno` when it fails. Without it, the
+`std::filesystem` tests fail: libstdc++ reads `errno` to tell a missing file from an error, and the overloads without
+an `error_code` throw `filesystem_error` for a missing file. `create_directory()` likewise reads `errno` after `mkdir()` fails, and throws
 unless it's `EEXIST` (or 0), so `fs_create_directory_existing` sets `errno` to a stale value first.
 
 On firmware with `FF_FS_LOCK` on, `fopen_too_many` can fail on the M4 before the A7 runs out of file descriptors.

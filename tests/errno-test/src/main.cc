@@ -1,7 +1,7 @@
 // Test plugin for errno after failed file calls. See README.md.
 //
 // A plugin has its own libc, with its own errno. The firmware sets it through the reent struct that the plugin's libc
-// passes to the firmware's syscalls (_open_r, _read_r, _unlink_r, _mkdir_r, _fsync_r, ...). The Run button makes file calls fail
+// passes to the firmware's syscalls (_open_r, _read_r, _unlink_r, _mkdir_r, _stat_r, _fsync_r, ...). The Run button makes file calls fail
 // on purpose, on the SD Card or USB drive (chosen by the switch), and checks the errno the plugin sees. Results are
 // printed to the console.
 
@@ -427,7 +427,7 @@ public:
 	}
 
 	//
-	// stat(): the plugin calls the firmware's, through the SDK's __wrap_stat() (stat_wrap.c), which sets errno
+	// stat(): the SDK's stat() (stat.c) calls the firmware's _stat_r
 	//
 
 	Outcome stat_missing_file() {

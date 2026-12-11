@@ -470,9 +470,9 @@ delete_members() {
 #  - malloc family + abort: firmware's heap/abort
 #  - _*_r reentrant syscalls: exported by the firmware (see api-symbols.txt)
 #  - init/fini/__call_atexit: the plugin loader runs .init_array itself
-#  - stat: the firmware exports stat() but not _stat/_stat_r, so newlib's
-#    sysstat.o/statr.o wrapper chain (stat -> _stat_r -> _stat) would shadow
-#    the firmware's stat and leave _stat unresolvable
+#  - stat: the SDK's stat.c defines stat() as a call to the firmware's
+#    _stat_r. newlib's statr.o would shadow the firmware's _stat_r and leave
+#    _stat unresolvable, and sysstat.o's stat() isn't needed
 delete_members libc-plugin.a \
 	libc_a-sysstat.o libc_a-statr.o \
 	libc_a-malloc.o libc_a-mallocr.o libc_a-calloc.o libc_a-callocr.o \

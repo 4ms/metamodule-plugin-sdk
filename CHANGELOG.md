@@ -16,8 +16,8 @@
     - Fixed `std::filesystem::create_directory()` throwing
       for a directory that already exists, if `errno` was left nonzero by an earlier
       call.
-    - `stat()` sets `errno` to `ENOENT` when it fails. Plugins are
-      now linked with `-Wl,--wrap=stat`, and the SDK adds `stat_wrap.c` to each plugin.
+    - `stat()` sets `errno` to `ENOENT` when it fails, through the firmware's
+      `_stat_r`: the SDK adds `stat.c` to each plugin.
 - Fixed `std::filesystem::exists()`, `is_directory()` and similar throwing
   `filesystem_error` for a missing file, instead of returning false.
 - The prebuilt plugin-libc archives no longer contain newlib's `_unlink_r` or
