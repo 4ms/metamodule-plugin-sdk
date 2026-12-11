@@ -40,17 +40,55 @@ You can use these exactly as they are used on a desktop computer. However, there
   read or write files in the module's `process()` or `update()` function.
   Accessing the filesystem is allowed only in the module's constructor and
   destructor, `load_state` or `save_state` function (`dataToJson` and `dataFromJson` 
-  for VCV ports), in any GUI code (`*_graphic_display()`), VCV context menus,
+  for VCV ports), in any GUI code (`*_graphic_display()`), context menus (VCV or native),
   and in AsyncThreads. See [CoreProcessor](./coreprocessor.md) for a detailed discussion.
 
 
   Note: do not access the filesystem in the audio context. This is 
   also true for desktop computer usage, but due to the threading model
-  and speed of modern disks, it might only cause problems on some user's 
+  and speed of modern disks, it might only cause problems on some users' 
   computers some of the time, and appear to work OK other times.
   However, it violates DSP best practices and should be avoided
   regardless of the intended platform.
 
+
+## Errors and errno
+
+You should check every filesystem call's return value: -1 (or `NULL` from
+`fopen()`) means it failed.
+
+Each plugin has its own copy of the C library, with its own `errno`, so if
+there's an error, check its value to determine the nature of the error.
+
+The following calls set the module's `errno` when they fail:
+
+- `fopen()`, `fread()`, `fwrite()`, `fseek()`, `fclose()` and the other `stdio`
+  functions
+- `open()`, `read()`, `write()`, `lseek()`, `close()`
+- `remove()`, `unlink()`, `mkdir()`
+
+`stat()` sets `errno` to `ENOENT` whenever it fails. This also makes `std::filesystem` functions like `exists()` and `is_directory()`
+return false for a missing file, instead of throwing `filesystem_error`.
+
+The values a module can see:
+
+| errno | Meaning |
+|-------|---------|
+| `ENOENT` | The file or a directory in its path doesn't exist |
+| `EACCES` | Not allowed: opening a file on `nor:/`, removing on `nor:/` or `ram:/`, creating a directory anywhere but `sdc:/` or `usb:/`, opening a read-only file for writing, or removing a directory that isn't empty |
+| `EEXIST` | Something with that name already exists (`mkdir()`, or `open()` with `O_CREAT \| O_EXCL`) |
+| `EINVAL` | The path isn't valid, or is too long |
+| `ENOSPC` | The disk or directory is full (`mkdir()`) |
+| `EBUSY` | The file is open, and the firmware doesn't allow this while it is |
+| `EMFILE` | Too many files are open |
+| `EROFS` | The drive is write-protected, or writing to a file on `ram:/` |
+| `ENODEV` | The drive isn't present |
+| `ETIMEDOUT` | The drive didn't respond |
+| `EBADF` | The file isn't open, or a stream opened for reading was written to |
+| `EIO` | Any other error reading or writing |
+
+The `rack::system` functions for VCV ports don't set the plugin's `errno`. They
+return `false` when they fail.
 
 
 ## Creating directories
@@ -60,20 +98,23 @@ with `mkdir()` from `<sys/stat.h>`. The `mode` argument is ignored. Like any
 filesystem access, this is not allowed in the audio context.
 
 `mkdir()` creates one directory, so the parent must already exist. It returns 0
-on success, or -1 if the directory wasn't created: it (or a file with that
-name) already exists, the parent doesn't exist, the drive isn't present, the
+on success, or -1 if the directory wasn't created: something with that
+name already exists, the parent doesn't exist, the drive isn't present, the
 path isn't on the SD Card or USB drive, or the disk is full or write-protected.
 Directories can't be created on the internal drive (`nor:/`) or the RAM disk
 (`ram:/`).
 
-The firmware sets `errno`, but a module has its own copy of the C library, so
-it won't see that value. To find out whether the directory is there, check it
-afterwards:
+When it fails, `errno` says why (see [Errors and errno](#errors-and-errno)).
+`EEXIST` doesn't say whether what's there is a directory or a file, so to know
+the directory is ready to use, check it with `stat()`:
 
 ```c++
+#include <cerrno>
 #include <sys/stat.h>
 
-mkdir("sdc:/MyBrand", 0777);
+if (mkdir("sdc:/MyBrand", 0777) != 0 && errno != EEXIST) {
+    // Not created: errno says why
+}
 
 struct stat st;
 if (stat("sdc:/MyBrand", &st) == 0 && S_ISDIR(st.st_mode)) {
@@ -81,7 +122,11 @@ if (stat("sdc:/MyBrand", &st) == 0 && S_ISDIR(st.st_mode)) {
 }
 ```
 
-VCV ports can use `rack::system::createDirectory()` and `rack::system::createDirectories()`, which work as they do in VCV Rack: they return true if the (last) directory was created, and false if it already existed or could not be created. `createDirectories()` creates any missing parent directories too.
+VCV ports can create directories on the SD card or USB drive using
+`rack::system::createDirectory()` and `rack::system::createDirectories()`.
+These work as they do in VCV Rack: they return true if the (last) directory was
+created, and false if it already existed or could not be created.
+`createDirectories()` creates any missing parent directories too.
 
 ```c++
 rack::system::createDirectories("usb:/MyBrand/presets");
@@ -121,6 +166,16 @@ A call takes a few milliseconds on an SD card and 10 to 25 ms on a USB drive.
 `fflush()` has already written the data, so `fsync()` only updates the file's
 size and allocation, and the time hardly depends on how much was written since
 the last call. Calling it every few seconds is enough.
+## Removing files
+
+Modules can remove files and empty directories on the SD Card and USB drive with
+`remove()` from `<stdio.h>` or `unlink()` from `<unistd.h>`. Both return 0 on
+success, or -1 and set `errno` if the file or directory wasn't removed.
+
+VCV ports can use `rack::system::remove()`, which returns true if the file or
+directory was removed.
+
+`rename()` isn't supported: a plugin that calls it won't load.
 
 
 ## Helper functions

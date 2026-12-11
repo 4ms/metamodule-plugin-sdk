@@ -239,5 +239,5 @@ std::string text = Midi::toPrettyString(bytes);
 ```
 
 You can see an example of the generated strings in the RackCore MIDI_CV module:
-the strings are displayed on the module's display when MIDI is receieved.
+the strings are displayed on the module's display when MIDI is received.
 

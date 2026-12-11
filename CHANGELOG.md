@@ -1,13 +1,27 @@
 # Change Log for SDK API
 
 ### v2.5.0 (unreleased)
-- `mkdir()` is added the api. Modules can use this to create directories on the
-  SD card or USB drive.
-- `fsync()` is added to the api. Modules that keep a file open for a long time,
-  such as a recorder, can use it to write the file's data and size to the SD
-  card or USB drive without closing it. See
-  [Filesystem Calls](docs/filesystem-syscalls.md#keeping-an-open-file-safe).
-  - Added test plugin: `tests/fsync-test`.
+- Modules can remove files and empty directories on the SD card or USB drive
+  with `remove()` and `unlink()`, and VCV ports with `rack::system::remove()`.
+  See [Removing files](docs/filesystem-syscalls.md#removing-files).
+- `mkdir()` is added to the API. Modules can use this to create directories on the
+  SD card or USB drive. 
+  - Added test plugin: `tests/mkdir-test`.
+- `errno` is set in the module when file calls fail: `fopen()` and the other
+  `stdio` functions, `open()`, `read()`, `write()`, `lseek()`, `close()`,
+  `remove()`, `unlink()` and `mkdir()`. 
+  See [Errors and errno](docs/filesystem-syscalls.md#errors-and-errno).
+- `stat()` sets `errno` to `ENOENT` when it fails. Plugins are
+  now linked with `-Wl,--wrap=stat`, and the SDK adds `stat_wrap.c` to each plugin.
+- Fixed `std::filesystem::exists()`, `is_directory()` and similar throwing
+  `filesystem_error` for a missing file, instead of returning false.
+- `mkdir()` sets `errno` through the firmware's `_mkdir_r`: the SDK adds
+  `mkdir.c` to each plugin. Fixed `std::filesystem::create_directory()` throwing
+  for a directory that already exists, if `errno` was left nonzero by an earlier
+  call.
+- The prebuilt plugin-libc archives no longer contain newlib's `_unlink_r` or
+  `_mkdir_r`, so plugins use the firmware's.
+  - Added test plugin: `tests/errno-test`.
 
 ### v2.4.1
 - `register_module()` has new overloads that don't take a brand string, e.g.:
