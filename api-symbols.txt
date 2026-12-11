@@ -1546,6 +1546,7 @@ drwav_write_raw
 expm1l
 fdopendir
 free
+fsync
 gettimeofday
 glfwGetClipboardString
 glfwSetClipboardString

@@ -133,6 +133,39 @@ rack::system::createDirectories("usb:/MyBrand/presets");
 ```
 
 
+## Keeping an open file safe
+
+Data written to a file on the SD Card or USB drive is not complete on the disk
+until the file is closed. The file's size in the directory is only updated
+then, so if the module keeps a file open for a long time (a recorder, a long
+log) and the user pulls the card or turns off the power, the file can be found
+empty or cut short, even though most of the data was written.
+
+`fsync()` from `<unistd.h>` writes everything up to that point, including the
+file's size, without closing the file. Call `fflush()` first, because `fwrite()`
+keeps data in a buffer inside the module:
+
+```c++
+#include <cstdio>
+#include <unistd.h>
+
+fwrite(data, 1, size, f);
+
+// Every few seconds, in an AsyncThread, not in the audio context:
+fflush(f);
+fsync(fileno(f));
+```
+
+`fsync()` returns 0 on success, or -1 if the file isn't open, the drive was
+removed or didn't respond, or on any other error. A module won't see the
+`errno` value the firmware sets, because it has its own copy of the C library.
+Modules can't write to the RAM disk, so there `fsync()` has nothing to do and
+returns 0.
+
+A call takes a few milliseconds on an SD card and 10 to 25 ms on a USB drive.
+`fflush()` has already written the data, so `fsync()` only updates the file's
+size and allocation, and the time hardly depends on how much was written since
+the last call. Calling it every few seconds is enough.
 ## Removing files
 
 Modules can remove files and empty directories on the SD Card and USB drive with

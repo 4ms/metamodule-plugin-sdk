@@ -1,0 +1,12 @@
+{
+	"MetaModuleBrandName": "Fsync Test",
+	"MetaModuleBrandSlug": "FsyncTest",
+	"MetaModulePluginMaintainer": "4ms Company",
+	"MetaModuleDescription": "Test plugin for writing an open file to disk with fsync()",
+	"MetaModuleIncludedModules": [
+		{
+			"slug": "Fsync",
+			"name": "Fsync Test"
+		}
+	]
+}
