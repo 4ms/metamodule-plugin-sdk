@@ -1,0 +1,16 @@
+{
+	"slug": "WriteStressTest",
+	"name": "Write Stress Test",
+	"version": "2.0.0",
+	"license": "GPL-3.0-or-later",
+	"brand": "WriteStressTest",
+	"author": "4ms Company",
+	"description": "Test plugin that writes heavily to the SD Card or USB drive",
+	"modules": [
+		{
+			"slug": "WriteStressTest",
+			"name": "Write Stress Test",
+			"description": "Writes files to the SD Card or USB drive without pause, optionally reads them back to check them, and reports speed and write latency"
+		}
+	]
+}
