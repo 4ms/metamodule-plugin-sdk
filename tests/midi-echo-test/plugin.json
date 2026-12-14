@@ -1,0 +1,16 @@
+{
+	"slug": "UsbStress",
+	"name": "USB Stress",
+	"version": "2.0.0",
+	"license": "GPL-3.0-or-later",
+	"brand": "UsbStress",
+	"author": "4ms Company",
+	"description": "USB MIDI echo for tools/usb_device_stress/usb_device_stress.py",
+	"modules": [
+		{
+			"slug": "MidiEcho",
+			"name": "USB MIDI Echo",
+			"description": "Sends every USB MIDI message it receives back out over USB"
+		}
+	]
+}
