@@ -20,7 +20,7 @@ each file's results are printed there, starting with `[wstress]`.
 | Control | Position | Does |
 |---|---|---|
 | Switch, top left | Volume | SD Card (down) or USB (up) |
-| Knob, top middle | Chunk | bytes per `write()` call: 512 B, 1000 B, 4 KB, 33000 B, 64 KB, 128 KB, 256 KB |
+| Knob, top middle | Chunk | bytes per `write()` call: 512 B, 1000 B, 4 KB, 32 KB, 33000 B, 64 KB, 128 KB, 256 KB |
 | Knob, top right | File size | 256 KB, 1 MB, 4 MB, 16 MB |
 | Switch, bottom left | Verify | read each file back and check it (on by default) |
 | Latch, bottom middle | Run | writes while it's on |
@@ -38,13 +38,15 @@ piece.
 
 ### Chunk sizes
 
-Each one takes a different path through the firmware (`firmware/src/fs/fatfs/sdcard_ops.hh`):
+Each one takes a different path through the firmware (`firmware/src/fs/fatfs/sdcard_ops.hh`, and
+`firmware/src/usb/msc_fatfs_ops.hh` for a USB drive):
 
 | Chunk | Path |
 |---|---|
 | 512 B | one whole sector per `write()`: written straight from the buffer, but blocking. The SD Card only writes asynchronously when it gets 2 or more sectors |
 | 1000 B | not a multiple of a sector: partial sectors go through FatFS's sector buffer, whole ones are written one at a time |
 | 4 KB, 64 KB, 128 KB | whole sectors, written asynchronously by the SD Card. FatFS splits them at cluster boundaries |
+| 32 KB | on a volume with 32 KB clusters, one whole cluster per `write()` (the files start on a cluster), so a single asynchronous write. Compare with 64 KB, which FatFS splits in two there |
 | 33000 B | a mix: partial sectors at each end, an asynchronous write in between |
 | 256 KB | more than the A7's 128 KB shared buffer, so each `write()` is two writes on the M4 |
 
