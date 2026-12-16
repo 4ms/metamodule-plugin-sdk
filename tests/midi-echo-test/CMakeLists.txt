@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 if(NOT DEFINED METAMODULE_SDK_DIR)
-	set(METAMODULE_SDK_DIR "${CMAKE_CURRENT_LIST_DIR}/../../../firmware/metamodule-plugin-sdk")
+	set(METAMODULE_SDK_DIR "${CMAKE_CURRENT_LIST_DIR}/../..")
 endif()
 include(${METAMODULE_SDK_DIR}/plugin.cmake)
 
