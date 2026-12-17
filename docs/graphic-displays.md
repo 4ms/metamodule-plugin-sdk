@@ -1,29 +1,29 @@
-# Graphics Displays
+# Graphic Displays
 
 Virtual modules can have screens (or "displays") that show information about
 the module's state. The MetaModule recognizes two types of displays: Text and
-Graphics.
+Graphic.
 
-Text Displays have text only. Graphics Displays can have text and/or graphics
+Text Displays have text only. Graphic Displays can have text and/or graphics
 (generally speaking: filled or outlined polygons).
 
-This guide is about Graphics Displays.
+This guide is about Graphic Displays.
 
 For more information about Text Displays, or for a brief comparison of the two,
 see the docs page: [Text Screens/Displays](text-displays.md)
 
 ## Compatibility
 
-Graphics Displays require firmware v2.0 or later.
+Graphic Displays require firmware v2.0 or later.
 
 ## Usage
 
 Often, if you are porting a module from VCV Rack to MetaModule, you do not need
-to do anything to use Graphics Displays: they will "just work" (However, there
+to do anything to use Graphic Displays: they will "just work" (However, there
 are some "gotchas").
 
 Calls to `nvg*()` functions in a widget's draw() or drawLayer() function can be
-in the same way they're used in VCV Rack modules.
+used in the same way they're used in VCV Rack modules.
 
 For example, to draw a line:
 
@@ -69,7 +69,7 @@ When you make calls to `addChild` in the ModuleWidget's constructor, the
 MetaModule will notice any widget that's not derived from a `ParamWidget`,
 `SvgWidget`, `ModuleLightWidget`, `PortWidget`, and a few others
 (`LightSlider`, `VCVLightBezel`, `VCVTextDisplay`). These widgets are all
-marked as "dynamic". Their position and box size is stored.
+marked as "dynamic". Their position and box size are stored.
 
 When the module is displayed on screen and the patch is playing, then the GUI
 engine will allocate a pixel buffer for all the widgets marked as dynamic. The
@@ -110,7 +110,7 @@ told to update that section of the screen.
   drawLayer() function is called with a layer parameter of 1.
 
 - The framerate is variable and slow. Your module should not depend on a high
-  framerate. The current v2.0-dev branch attempts to hit 20 FPS for a single
+  framerate. The current v2.x branch attempts to hit 20 FPS for a single
   screen on a single module, but this drops quickly as multiple modules are
   shown on screen. 
 

@@ -32,7 +32,7 @@ struct BaseElement {
 ```
 
 - `x_mm`, `y_mm`: This specifies the x,y position in millimeters of where to draw the element.
-  The `mm` units is scaled such that 128.5mm is the full panel height.
+  The `mm` units are scaled such that 128.5mm is the full panel height.
 - `coords` This can be Coords::Center to indicate x,y is the center of the
   element; or it can be Coords::TopLeft to indicate x,y is the top-left of the
   element.
@@ -60,7 +60,7 @@ struct Knob : Pot {
 };
 ```
 
-`Knob` inherits all the fields `Pot`, which is its parent class:
+`Knob` inherits all the fields of `Pot`, which is its parent class:
 
 ```c++
 struct Pot : ParamElement {
@@ -131,10 +131,11 @@ using Element = std::variant<NullElement,
 
                              TextDisplay,
                              DynamicTextDisplay,
+                             DynamicGraphicDisplay,
 
                              AltParamContinuous,
                              AltParamChoice,
-                             AltParamChoiceLabeled
+                             AltParamChoiceLabeled,
                              AltParamAction,
 
 							 KnobSnapped>;
@@ -144,7 +145,7 @@ using Element = std::variant<NullElement,
 
 ## Using the Element variant class
 
-The `Element` type is what's passed around in the firmware. A basic understand of how std::variant works in C++ is
+The `Element` type is what's passed around in the firmware. A basic understanding of how std::variant works in C++ is
 a good idea if you want to do anything in the firmware related to modules or their elements.
 
 TODO: std::visit, std::holds_alternative, std::get_if, base_element()
@@ -223,7 +224,7 @@ struct MyModuleInfo : ModuleInfoBase {
     static constexpr std::string_view png_filename{"MyBrand/MyModuleFaceplate.png"};
 
 
-	static constexpr std::array<Element, 4> Elements{{
+	static constexpr std::array<Element, 5> Elements{{
 		Knob{{{{{8.8f, 16.7f, Center, "Divide"}, "MyBrand/knob_large.png"}}, 0.5f}},
 		Knob{{{{{8.8f, 46.7f, Center, "Warp"}, "MyBrand/knob_large.png"}}}},
 		JackInput{{{{8.8f, 76.8f, Center, "CV"}, "MyBrand/jack.png"}}},
@@ -317,9 +318,11 @@ void init_moduleABC() {
       .width_hp = 10,
       .elements = elements,
       .indices = indices,
-      .bypass_routes = {};
+      .bypass_routes = {},
   };
 
+  // Next, register the module (see below)
+}
 ```
 
 

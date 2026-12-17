@@ -1,0 +1,12 @@
+{
+	"MetaModuleBrandName": "Write Stress Test",
+	"MetaModuleBrandSlug": "WriteStressTest",
+	"MetaModulePluginMaintainer": "4ms Company",
+	"MetaModuleDescription": "Test plugin that writes heavily to the SD Card or USB drive",
+	"MetaModuleIncludedModules": [
+		{
+			"slug": "WriteStressTest",
+			"name": "Write Stress Test"
+		}
+	]
+}

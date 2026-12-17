@@ -14,7 +14,7 @@ error messages about your plugin.
    - Set **USB Mode** to `Auto` or `Device Only`
    - Set **Device Mode** to `MIDI` (not `Video`). The console is part of the same USB
      device as the MIDI port
-   - Recommended (but optional), enable **Developer Mode** (see [below](#developer-mode)). You will
+   - Recommended (but optional), enable **Developer Mode** (see [Enabling Developer Mode](developer-drive.md#enabling-developer-mode)). You will
      see more error messages if you have this enabled.
 2. Plug a USB cable from the MetaModule's USB-C jack to your computer.
 

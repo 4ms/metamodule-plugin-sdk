@@ -40,13 +40,13 @@ You can use these exactly as they are used on a desktop computer. However, there
   read or write files in the module's `process()` or `update()` function.
   Accessing the filesystem is allowed only in the module's constructor and
   destructor, `load_state` or `save_state` function (`dataToJson` and `dataFromJson` 
-  for VCV ports), in any GUI code (`*_graphic_display()`), VCV context menus,
+  for VCV ports), in any GUI code (`*_graphic_display()`), context menus (VCV or native),
   and in AsyncThreads. See [CoreProcessor](./coreprocessor.md) for a detailed discussion.
 
 
   Note: do not access the filesystem in the audio context. This is 
   also true for desktop computer usage, but due to the threading model
-  and speed of modern disks, it might only cause problems on some user's 
+  and speed of modern disks, it might only cause problems on some users' 
   computers some of the time, and appear to work OK other times.
   However, it violates DSP best practices and should be avoided
   regardless of the intended platform.

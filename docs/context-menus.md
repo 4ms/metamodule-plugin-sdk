@@ -98,7 +98,7 @@ register_context_menu("MyModule", {
   menu is registered. `register_context_menu()` returns false otherwise.
 - `get_items()` is called each time the menu is opened and after every click,
   so it should always return the module's current state.
-- All callbacks are called in the GUI context, so it's safe to allocate
+- All context menu callbacks are called in the GUI context, so it's safe to allocate
   memory. However, `update()` may be running at the same time on another core,
   so keep state that's shared with `update()` simple (bools, floats, or
   `std::atomic`).

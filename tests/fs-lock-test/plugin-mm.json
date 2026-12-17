@@ -1,0 +1,12 @@
+{
+	"MetaModuleBrandName": "FS Lock Test",
+	"MetaModuleBrandSlug": "FsLockTest",
+	"MetaModulePluginMaintainer": "4ms Company",
+	"MetaModuleDescription": "Test plugin for FatFS file locking on the SD Card and USB drive",
+	"MetaModuleIncludedModules": [
+		{
+			"slug": "FsLockTest",
+			"name": "FS Lock Test"
+		}
+	]
+}

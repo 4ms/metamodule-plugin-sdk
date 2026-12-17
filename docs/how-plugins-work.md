@@ -24,7 +24,7 @@ Understanding how a plugin is loaded should help make the plugin requirements cl
   variables and static class members.
 
 - Finally, the `init()` function is called. Both `init()` and
-  `init(rack::Plugin::plugin *)` are searched, with the latter taking
+  `init(rack::plugin::Plugin *)` are searched, with the latter taking
   precedence. The plugin must define this function. Typically, this function
   is used to register all the modules.
 
@@ -32,11 +32,11 @@ Understanding how a plugin is loaded should help make the plugin requirements cl
 
 If you are familiar with VCV Rack plugins, you might recall that in a typical
 VCV Rack plugin, modules are registered with calls to `p->addModel(modelName)`
-in `init(rack::plugin *p)`. 
+in `init(rack::plugin::Plugin *p)`. 
 
 With native plugins you can register modules using the function
 `register_module()`. This function is declared in
-`core-interface/CoreModules/register_module.hh`:
+`core-interface/CoreModules/register_module.hh`.
 
 See [Module Registry](module-registry.md) for an example.
 

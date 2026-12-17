@@ -1,0 +1,16 @@
+{
+	"slug": "FsLockTest",
+	"name": "FS Lock Test",
+	"version": "2.0.0",
+	"license": "GPL-3.0-or-later",
+	"brand": "FsLockTest",
+	"author": "4ms Company",
+	"description": "Test plugin for FatFS file locking on the SD Card and USB drive",
+	"modules": [
+		{
+			"slug": "FsLockTest",
+			"name": "FS Lock Test",
+			"description": "Opens, locks and removes files on the SD Card or USB drive and reports what the firmware allows"
+		}
+	]
+}

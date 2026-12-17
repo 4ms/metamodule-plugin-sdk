@@ -1,0 +1,12 @@
+{
+	"MetaModuleBrandName": "USB Stress",
+	"MetaModuleBrandSlug": "UsbStress",
+	"MetaModulePluginMaintainer": "4ms Company",
+	"MetaModuleDescription": "USB MIDI echo for tools/usb_device_stress/usb_device_stress.py",
+	"MetaModuleIncludedModules": [
+		{
+			"slug": "MidiEcho",
+			"name": "USB MIDI Echo"
+		}
+	]
+}

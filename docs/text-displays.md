@@ -1,32 +1,26 @@
 # Displays (Screens)
 
 Virtual modules can have screens (or "displays") that show information about the module's state.
-The MetaModule recognizes two types of displays: Text and Graphics.
+The MetaModule recognizes two types of displays: Text and Graphic.
 
-Text Displays have text only. Graphics Displays can have text and/or graphics
+Text Displays have text only. Graphic Displays can have text and/or graphics
 (generally speaking: filled or outlined polygons).
 
 If you are porting a VCV Rack module to MetaModule, then Graphic Displays often work automatically.
 
-For more information about Graphics Displays, see: [Graphical Screens/Displays](graphic-displays.md)
+For more information about Graphic Displays, see: [Graphic Displays](graphic-displays.md)
 
 
-## When to use Text Displays vs. Graphics Displays?
+## When to use Text Displays vs. Graphic Displays?
 
 In general, Graphic Displays are more versatile and usually work automatically
-with existing VCV Rack modules. So, if possible, choose Graphics Displays.
+with existing VCV Rack modules. So, if possible, choose Graphic Displays.
 
 The main advantage of using a Text Display is that they are drawn more
-efficiently. However, for most purposes, Graphical Displays have a good-enough
+efficiently. However, for most purposes, Graphic Displays have a good-enough
 framerate and no one would notice a difference.
 
-The other reason to use Text Displays is that Graphics Displays are not
-supported in the v1.x firmware branch, so if you are targeting that branch
-then you're limited to using Text Displays only. Also, there is no native plugin
-API for graphics displays (yet -- I would be happy to prioritize this if
-someone wants to use it!).
-
-For more information about Graphics Displays, see: [Graphical Screens/Displays](graphic-displays.md)
+For more information about Graphic Displays, see: [Graphic Displays](graphic-displays.md)
 
 The remainder of this document refers to Text Displays only.
 
@@ -68,7 +62,7 @@ enum DisplayIds {
     MY_NUMERIC_DISPLAY
 };
 
-// VCV Rack modules that have screens ususally define their own display widget class.
+// VCV Rack modules that have screens usually define their own display widget class.
 // To work on MM, this class needs to derive from VCVTextDisplay, which itself derives
 // from rack::LightWidget.
 // You could use an #ifdef or adjust your class to work as a LightWidget.
@@ -86,7 +80,7 @@ struct MyModuleWidget : rack::ModuleWidget {
 
         // Add this to set the font and color for MetaModule
         display->font = "Default_12";            // see fonts.hh for all built-in fonts
-        display->color = Colors565::Green;       // see cpputil/util/colors_565.hh
+        display->color = Colors565::Green;       // see cpputil/util/colors_rgb565.hh
         display->firstLightId = MY_TEXT_DISPLAY; // must be a unique ID for each display, and LIGHT
 
         // This probably already exists in the VCV Rack version:
@@ -112,7 +106,7 @@ display.height_mm = 20.f;
 display.coords = Coords::TopLeft; // this means x_mm, y_mm is the top-left coordinate
 // Specify the font and color:
 display.font = "Default_12";
-display.color = RGB565::Orange;
+display.color = Colors565::Orange;
 elements[i] = display;
 indices[i] = {.light_idx = MY_TEXT_DISPLAY};
 
@@ -148,14 +142,16 @@ struct MyModuleInfo : ModuleInfoBase {
 ## Drawing the Text
 
 To have the text drawn, you need to provide an override for `get_display_text()` in your module class.
-The GUI engine calls this function when it wants to draw a text display on your module.
+This function is called when your module's text displays are on-screen.
 It will NOT be called concurrently with the audio loop, so you don't have to worry about concurrency.
-It's OK to allocate small buffers in this function, so you don't have to be strict about avoiding allocations.
+It's OK to allocate small buffers in this function, so you don't have to be strict about avoiding allocations,
+but allocating will block other displays from being updated and can make the GUI sluggish, so try to
+avoid allocations if possible (reserve/pre-allocate in the constructor, for example).
 
 Parameters: 
 - `int display_id` is the unique ID of the display being requested.
 - `std::span<char> text` is an output parameter: your function should put the characters to draw here.
-   The `text.length()` function tells you the maximum number of characters you are allowed to write to
+   The `text.size()` function tells you the maximum number of characters you are allowed to write to
    the text buffer.
 
 Return the number of bytes actually written to `text`. If you don't want to write anything, return 0.
@@ -177,7 +173,7 @@ struct MyModule : rack::Module { // for native plugins, "rack::Module" would be 
             someText += "Bank: " + std::to_string(bankNumber);
 
             // Make sure we don't overrun the `text` buffer:
-			size_t chars_to_copy = std::min(someText.size(), text.length());
+			size_t chars_to_copy = std::min(someText.size(), text.size());
 
             // Copy chars from `someText` to `text`
             std::copy(someText.data(), someText.data() + chars_to_copy, text.begin());
@@ -192,7 +188,7 @@ struct MyModule : rack::Module { // for native plugins, "rack::Module" would be 
         }
 
         // Here's a way to write numbers to a display:
-        else if (led_id == MY_NUMERIC_DISPLAY) {
+        else if (display_id == MY_NUMERIC_DISPLAY) {
 			int chars_written = snprintf(text.data(), text.size(), "%03d", someValue);
 			return (chars_written < 0) ? 0 : chars_written;
         }
@@ -208,13 +204,13 @@ struct MyModule : rack::Module { // for native plugins, "rack::Module" would be 
 
 You can specify an exact color in a few ways:
 ```c++
-display->Color = RGB565(0xFF8040);
-display->Color = RGB565{(uint8_t)0xFF, 0x80, 0x40}; //same as above
-display->Color = RGB565{1.f, 0.5f, 0.2f}; //pretty much the same as above
-display->Color = RGB565::Orange;
+display->color = RGB565(0xFF8040);
+display->color = RGB565{(uint8_t)0xFF, 0x80, 0x40}; //same as above
+display->color = RGB565{1.f, 0.5f, 0.2f}; //pretty much the same as above
+display->color = Colors565::Orange;
 ```
 
-The list of pre-defined colors (like `RGB565::Orange`) is in `cpputil/util/colors_rgb565.hh`.
+The list of pre-defined colors (like `Colors565::Orange`) is in `cpputil/util/colors_rgb565.hh`.
 
 ## Fonts
 
@@ -228,7 +224,7 @@ For example, the following two lines are equivalent:
 ```c++
 display->font = MetaModule::Font::Segment7_14;
 // Same as:
-display->font = "Segment7Standard_14";
+display->font = "Segment7Standard14";
 ```
 
 The convention for naming a font is `FontName_SZ` where `SZ` is the font size.
@@ -263,7 +259,7 @@ MyPlugin/
       |___ ...
 ```
 
-To access this font (MyFont_12), you would set font like this (remember, the `assets` dir is removed when creating a plugin)
+To access this font (MyFont_12), you would set font like this (remember, the `assets` dir is removed when creating a plugin):
 
 ```c++
     display->font = "MyPlugin/MyFont_12.bin";

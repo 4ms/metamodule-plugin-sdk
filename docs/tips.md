@@ -2,7 +2,8 @@
 
 ## Memory Allocation Exceptions
 
-Starting in SDK v2.3, c++ exceptions are supported in plugins. The most common
+Starting in SDK v2.2.1, C++ exceptions are supported in plugins (and starting in v2.3,
+they can cross the plugin/firmware boundary). The most common
 exception is due to running out of memory, so I suggest all plugins try to catch
 a `std::bad_alloc` exception whenever allocating.
 
@@ -45,7 +46,7 @@ MyModule() {
 
 ## Memory Allocations in Audio Process
 
-The MetaModule has hard real-time requirements in order to acheive low-latency
+The MetaModule has hard real-time requirements in order to achieve low-latency
 audio. 
 
 There is an audio "thread" which has the highest priority of any task. The
@@ -54,7 +55,7 @@ sample frame. Therefore any code in the `process()` function must be optimized
 for efficient execution.
  
 You cannot make any memory allocations in the `process()` function
-(or any other function that's called by `process()`. This includes:
+(or any other function that's called by `process()`). This includes:
 
 - Do not create, destroy, or re-size a `std::string`. Writing characters to an
   already allocated string is OK, as long as it does not change length.
@@ -72,7 +73,7 @@ You cannot make any memory allocations in the `process()` function
 I've seen a few examples of VCV Rack plugins that allocate memory in the audio
 thread. The most common example is allocating channels when a cable is patched
 into a jack. Often, the number of polyphonic channels is read from the port and
-then a vector of some data structure is allocated to accomodate that many poly
+then a vector of some data structure is allocated to accommodate that many poly
 channels. This is not allowed in the MetaModule. I suspect it's OK in VCV Rack
 because typically Rack is run on modern computers which can handle spikes in
 CPU usage coming from allocations. But the MetaModule will behave erratically,
@@ -88,9 +89,9 @@ to `process()`, e.g. like this:
 
 ```c++
 std::vector<float> data;
+bool first_run = true; // must be a member variable, not a static
 
 void process(const ProcessArgs& args) override {
-    static bool first_run = true;
     if (first_run) {
         // Allocate on first run of process() only
         data.resize(12'000'000);
@@ -101,7 +102,7 @@ void process(const ProcessArgs& args) override {
 
 Another approach is to do all allocations in the constructor. Use `reserve()` 
 if you still need dynamic re-sizing. If you are using the VCV adaptor layer,
-there is one downside to this approach: in the case that your modules allocates
+there is one downside to this approach: in the case that your module allocates
 a large amount of memory (say, > 32MB), the situation can come up where users
 are unable to load your plugin without freeing up some memory, even if they don't
 want to use the module that has a high memory footprint. The reason is that
@@ -113,8 +114,8 @@ previous method of allocating in the first run of `process()`. Note that
 "native" plugins do not have this issue since they don't have a widget tree and
 therefore aren't constructed when the plugin is loaded.
 
-Another way I've seen it done is to allocate when the number of poly channnels
-changes. While this sometimes works, if the number of polyphonic channals
+Another way I've seen it done is to allocate when the number of poly channels
+changes. While this sometimes works, if the number of polyphonic channels
 changes during audio playback, we will get a CPU spike when it re-allocates
 (i.e. if the user patches a new cable, or changes the poly count of the
 upstream module). I don't recommend this technique, but it's common, so be
@@ -136,7 +137,7 @@ File system access is permitted on the MetaModule. However, it is much slower th
 on a desktop computer. Also keep in mind that file paths differ on the computer
 than they do on the MetaModule.
 Use the helper function `translate_path_to_local()` to convert a computer
-path to a MetaModule path (see [Filesystem Calls](./filesystem-syscalls.md)
+path to a MetaModule path (see [Filesystem Calls](./filesystem-syscalls.md)).
 
 
 ## Block sizes
@@ -148,11 +149,11 @@ use.
 Using a larger size would mean the CPU usage would spike, which can be
 upsetting and confusing to users.
 
-## UnInitialized data
+## Uninitialized data
 
 Make sure any variables you use are initialized to a valid value. I do not
 have hard data to back this up, but my experience has been that often a desktop
-OS will return zero-intialized memory when you request an allocation, perhaps as a 
+OS will return zero-initialized memory when you request an allocation, perhaps as a 
 security feature. In any case, the MetaModule does not do this (and basic coding
 practices tell us to always initialize a variable before reading it).
 
@@ -173,15 +174,15 @@ class MyModule : rack::Module {
 ```
 
 Clearly, if `increment` is some value greater than the size of the wavetable,
-the module might crash. On desktop system, you are more likely to get a value
+the module might crash. On a desktop system, you are more likely to get a value
 of 0 for `increment`, therefore the bug will not show itself.
 
 ## MetaModule platform vs. Computer (VCV Rack) platform
 
 The MetaModule runs without an operating system, and so has some different
 requirements than code written to be run on a desktop computer for VCV Rack.
-Also, subtle bugs or or less-than-ideal practices might rarely cause a problem
+Also, subtle bugs or less-than-ideal practices might rarely cause a problem
 on a fast computer with GB of RAM, but might cause frequent issues with the
 MetaModule's constrained resources. So, the process of porting can bring to
-light these issue.
+light these issues.
 
