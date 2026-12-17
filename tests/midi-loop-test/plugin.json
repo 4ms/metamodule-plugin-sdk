@@ -1,0 +1,16 @@
+{
+	"slug": "UsbMidiLoop",
+	"name": "USB MIDI Loop",
+	"version": "2.0.0",
+	"license": "GPL-3.0-or-later",
+	"brand": "UsbMidiLoop",
+	"author": "4ms Company",
+	"description": "Sends numbered MIDI CCs over USB and checks each comes back from USB MIDI Echo on another module",
+	"modules": [
+		{
+			"slug": "MidiLoopTest",
+			"name": "USB MIDI Loop Test",
+			"description": "Sends numbered MIDI CCs over USB and checks each comes back, in order, and how late"
+		}
+	]
+}

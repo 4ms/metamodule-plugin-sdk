@@ -1,0 +1,12 @@
+{
+	"MetaModuleBrandName": "USB MIDI Loop",
+	"MetaModuleBrandSlug": "UsbMidiLoop",
+	"MetaModulePluginMaintainer": "4ms Company",
+	"MetaModuleDescription": "USB MIDI loop tester, the far end of USB MIDI Echo (UsbStress plugin) on another module",
+	"MetaModuleIncludedModules": [
+		{
+			"slug": "MidiLoopTest",
+			"name": "USB MIDI Loop Test"
+		}
+	]
+}
